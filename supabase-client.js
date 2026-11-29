@@ -177,8 +177,68 @@ async function requireAdminAuth(loginRedirectUrl = 'login.html') {
 }
 
 // ============================================================================
+// ============================================================================
 // IMAGE & MEDIA STORAGE
 // ============================================================================
+
+// Helper to optimize and resize giant images before uploading
+async function prepareImageForUpload(file, maxWidth = 1600, maxHeight = 1600, quality = 0.85) {
+  if (!file || !file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+    return file; // Return as-is for non-images or SVGs
+  }
+
+  // If already under 800KB, skip resizing
+  if (file.size < 800 * 1024) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxWidth || height > maxHeight) {
+          if (width > height) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          } else {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const ext = file.type === 'image/png' ? 'png' : 'jpg';
+              const optimizedFile = new File([blob], file.name.replace(/\.[^/.]+$/, `.${ext}`), {
+                type: blob.type || (ext === 'png' ? 'image/png' : 'image/jpeg')
+              });
+              resolve(optimizedFile);
+            } else {
+              resolve(file);
+            }
+          },
+          file.type === 'image/png' ? 'image/png' : 'image/jpeg',
+          quality
+        );
+      };
+      img.onerror = () => resolve(file);
+      img.src = e.target.result;
+    };
+    reader.onerror = () => resolve(file);
+    reader.readAsDataURL(file);
+  });
+}
 
 async function uploadMediaFile(file, folder = 'uploads') {
   if (!file) throw new Error('No file provided');
@@ -187,15 +247,37 @@ async function uploadMediaFile(file, folder = 'uploads') {
     const sb = getSupabase();
     if (!sb) throw new Error('Supabase client not initialized');
 
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    // Optimize image (resize if huge)
+    const fileToUpload = await prepareImageForUpload(file);
+
+    const rawExt = (fileToUpload.name.split('.').pop() || 'jpg').toLowerCase();
+    const ext = (rawExt === 'jpeg' ? 'jpg' : rawExt);
     const cleanName = `img_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
     const filePath = `${folder}/${cleanName}`;
 
+    let mimeType = fileToUpload.type;
+    if (!mimeType || mimeType === 'application/octet-stream') {
+      if (ext === 'png') mimeType = 'image/png';
+      else if (ext === 'webp') mimeType = 'image/webp';
+      else if (ext === 'gif') mimeType = 'image/gif';
+      else if (ext === 'svg') mimeType = 'image/svg+xml';
+      else mimeType = 'image/jpeg';
+    }
+
     const { error: uploadError } = await sb.storage
       .from('news-media')
-      .upload(filePath, file, { cacheControl: '3600', upsert: false });
+      .upload(filePath, fileToUpload, {
+        cacheControl: '31536000',
+        contentType: mimeType,
+        upsert: true
+      });
 
-    if (uploadError) throw new Error(uploadError.message || 'Failed to upload image');
+    if (uploadError) {
+      if (uploadError.message?.toLowerCase().includes('bucket not found') || uploadError.error === 'Bucket not found') {
+        throw new Error("Supabase Storage bucket 'news-media' not found. Please create the public bucket 'news-media' in your Supabase project.");
+      }
+      throw new Error(uploadError.message || 'Failed to upload image');
+    }
 
     const { data } = sb.storage.from('news-media').getPublicUrl(filePath);
     return data.publicUrl;

@@ -319,13 +319,21 @@ function setupArticleEditor() {
     reader.readAsDataURL(file);
 
     if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-      showAdminToast('Uploading image...');
+      showAdminToast('⏳ Uploading image to Supabase...');
+      const submitBtns = form.querySelectorAll('button[type="submit"]');
+      submitBtns.forEach(btn => btn.disabled = true);
+
       try {
         const publicUrl = await window.HisarKiAawaj.uploadMediaFile(file, 'featured');
         imgUrlInput.value = publicUrl;
+        previewImg.src = publicUrl;
         showAdminToast('✅ Featured image uploaded successfully!');
       } catch (err) {
-        alert('Image upload failed: ' + err.message);
+        console.error('Image upload failed:', err);
+        alert('Image upload failed: ' + err.message + '\n\nNote: If using Supabase Storage, ensure the public bucket named "news-media" has been created.');
+        imgUrlInput.value = '';
+      } finally {
+        submitBtns.forEach(btn => btn.disabled = false);
       }
     } else {
       // Demo fallback: use data URL
@@ -794,13 +802,21 @@ function setupAdModal() {
     reader.readAsDataURL(file);
 
     if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-      showAdminToast('Uploading banner image...');
+      showAdminToast('⏳ Uploading banner image...');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
       try {
         const publicUrl = await window.HisarKiAawaj.uploadMediaFile(file, 'ads');
         urlInput.value = publicUrl;
+        preview.src = publicUrl;
         showAdminToast('✅ Banner image uploaded successfully!');
       } catch (err) {
-        alert('Upload failed: ' + err.message);
+        console.error('Banner upload failed:', err);
+        alert('Upload failed: ' + err.message + '\n\nNote: If using Supabase Storage, ensure the public bucket named "news-media" has been created.');
+        urlInput.value = '';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     } else {
       reader.onload = (evt) => {
