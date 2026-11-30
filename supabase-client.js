@@ -725,6 +725,18 @@ async function getAdminAdvertisements() {
   return await res.json();
 }
 
+function normalizeAdDestinationUrl(rawUrl) {
+  const val = (rawUrl || '').trim();
+  if (!val || val === '#') return '#';
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(val)) return val;
+  // If user entered a phone number (e.g. 9468015977 or +91 94680 15977), convert to tel: link
+  const digits = val.replace(/[\s\-()]/g, '');
+  if (/^\+?\d{7,15}$/.test(digits)) {
+    return `tel:${digits}`;
+  }
+  return `https://${val}`;
+}
+
 async function saveAdvertisement(adData) {
   if (isCloudSupabaseConfigured()) {
     const sb = getSupabase();
@@ -732,15 +744,15 @@ async function saveAdvertisement(adData) {
       name: adData.name,
       placement: adData.placement,
       image_url: adData.image_url,
-      destination_url: adData.destination_url || '#',
+      destination_url: normalizeAdDestinationUrl(adData.destination_url),
       sponsor_title: adData.sponsor_title || null,
-      sponsor_subtitle: adData.sponsor_subtitle || null,
       cta_text: adData.cta_text || 'क्लिक करें ↗',
-      is_active: adData.is_active !== undefined ? Boolean(adData.is_active) : true,
-      starts_at: adData.starts_at || null,
-      ends_at: adData.ends_at || null,
-      order_index: adData.order_index || 0
+      is_active: adData.is_active !== undefined ? Boolean(adData.is_active) : true
     };
+    if (adData.sponsor_subtitle !== undefined) payload.sponsor_subtitle = adData.sponsor_subtitle;
+    if (adData.starts_at !== undefined) payload.starts_at = adData.starts_at;
+    if (adData.ends_at !== undefined) payload.ends_at = adData.ends_at;
+    if (adData.order_index !== undefined) payload.order_index = adData.order_index;
 
     if (adData.id) {
       const { data, error } = await sb
