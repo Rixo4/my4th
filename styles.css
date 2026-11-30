@@ -96,6 +96,12 @@ body > .skiptranslate,
   box-shadow: none !important;
 }
 
+/* Keep Google Translate <font> wrappers from breaking flex/line-height */
+font[style*="vertical-align"] {
+  vertical-align: baseline !important;
+  font-family: inherit !important;
+}
+
 a {
   color: inherit;
   text-decoration: none;
