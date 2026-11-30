@@ -697,13 +697,13 @@ async function getActiveAdvertisements() {
     const sb = getSupabase();
     const { data, error } = await sb
       .from('advertisements')
-      .select('*')
-      .eq('is_active', true);
+      .select('*');
     if (error) {
       console.warn('getActiveAdvertisements error:', error);
       return [];
     }
-    return data || [];
+    // Handles both integer 1 and boolean true seamlessly
+    return (data || []).filter(a => a.is_active === true || a.is_active === 1 || a.is_active === '1');
   }
 
   const res = await fetch(API_BASE + '/api/ads');
@@ -744,37 +744,49 @@ function normalizeAdDestinationUrl(rawUrl) {
 async function saveAdvertisement(adData) {
   if (isCloudSupabaseConfigured()) {
     const sb = getSupabase();
-    const payload = {
+    const basePayload = {
       name: adData.name,
       placement: adData.placement,
       image_url: adData.image_url,
       destination_url: normalizeAdDestinationUrl(adData.destination_url),
       sponsor_title: adData.sponsor_title || null,
-      cta_text: adData.cta_text || 'क्लिक करें ↗',
-      is_active: adData.is_active !== undefined ? Boolean(adData.is_active) : true
+      cta_text: adData.cta_text || 'क्लिक करें ↗'
     };
-    if (adData.sponsor_subtitle !== undefined) payload.sponsor_subtitle = adData.sponsor_subtitle;
-    if (adData.starts_at !== undefined) payload.starts_at = adData.starts_at;
-    if (adData.ends_at !== undefined) payload.ends_at = adData.ends_at;
-    if (adData.order_index !== undefined) payload.order_index = adData.order_index;
 
-    if (adData.id) {
-      const { data, error } = await sb
-        .from('advertisements')
-        .update(payload)
-        .eq('id', adData.id)
-        .select()
-        .single();
-      if (error) throw new Error(error.message || 'Failed to update advertisement');
-      return data;
-    } else {
-      const { data, error } = await sb
-        .from('advertisements')
-        .insert(payload)
-        .select()
-        .single();
-      if (error) throw new Error(error.message || 'Failed to create advertisement');
-      return data;
+    const isActive = (adData.is_active === true || adData.is_active === 1 || adData.is_active === '1');
+
+    async function executeSave(activeVal) {
+      const payload = { ...basePayload, is_active: activeVal };
+
+      if (adData.id) {
+        const { data, error } = await sb
+          .from('advertisements')
+          .update(payload)
+          .eq('id', adData.id)
+          .select()
+          .single();
+        if (error) throw error;
+        return data;
+      } else {
+        const { data, error } = await sb
+          .from('advertisements')
+          .insert(payload)
+          .select()
+          .single();
+        if (error) throw error;
+        return data;
+      }
+    }
+
+    try {
+      // First try integer (1 / 0) as expected by the current database column
+      return await executeSave(isActive ? 1 : 0);
+    } catch (err) {
+      // If the schema was altered to boolean, automatically fallback to boolean (true / false)
+      if (err.message && (err.message.includes('type boolean') || err.message.includes('is of type boolean'))) {
+        return await executeSave(Boolean(isActive));
+      }
+      throw new Error(err.message || 'Failed to save advertisement');
     }
   }
 
