@@ -689,6 +689,7 @@ function applyLiveAdToSlot(slotId, ad) {
   const container = document.getElementById(slotId);
   if (!container) return;
 
+  // Update label header if it exists in HTML
   const header = container.querySelector('.ad-slot-header');
   if (header) {
     header.innerHTML = `
@@ -707,17 +708,20 @@ function applyLiveAdToSlot(slotId, ad) {
   }
 
   if (ad.image_url) {
-    const showFooter = (ad.sponsor_title && ad.sponsor_title.trim()) || (ad.cta_text && ad.cta_text.trim() && ad.cta_text !== 'क्लिक करें ↗');
+    // Build the ad label bar on top
+    const sponsorLabel = ad.sponsor_title || ad.name || '';
+    const ctaText = (ad.cta_text && ad.cta_text.trim() && ad.cta_text !== 'क्लिक करें ↗') ? ad.cta_text : '';
+
     linkEl.innerHTML = `
-      <div class="ad-live-wrapper">
-        <img src="${ad.image_url}" alt="${ad.name}" class="ad-banner-image" loading="lazy" style="max-height: 250px; width: 100%; object-fit: contain; background: #fafafa; border-radius: 8px;">
-        ${showFooter ? `
-          <div class="ad-live-footer">
-            <span style="font-weight:700; color:#334155;">${ad.sponsor_title || ad.name}</span>
-            <span class="ad-live-cta-btn">${ad.cta_text || 'अधिक जानकारी ↗'}</span>
-          </div>
-        ` : ''}
-      </div>
+      <div style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#94a3b8;text-align:center;padding:3px 0;background:#f8fafc;border-bottom:1px solid #e2e8f0;">विज्ञापन · ADVERTISEMENT</div>
+      <img src="${ad.image_url}" alt="${sponsorLabel}" loading="lazy"
+        style="width:100%;height:auto;max-height:none;object-fit:contain;display:block;background:#ffffff;">
+      ${(sponsorLabel || ctaText) ? `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#fff;border-top:1px solid #f1f5f9;">
+          <span style="font-size:11px;font-weight:700;color:#334155;">${sponsorLabel}</span>
+          ${ctaText ? `<span style="background:#c5162d;color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;">${ctaText}</span>` : ''}
+        </div>
+      ` : ''}
     `;
   }
   // Show the container now that it has a live ad
@@ -1182,8 +1186,11 @@ function setupCarousel() {
     if (bottomLabel) bottomLabel.textContent = `विज्ञापन संख्या ${appState.sidebarCarouselIndex}/${total}`;
     if (bannerLink) {
       bannerLink.href = ad.destination_url || '#';
+      bannerLink.target = '_blank';
+      bannerLink.rel = 'noopener noreferrer';
       if (ad.image_url) {
-        bannerLink.innerHTML = `<img src="${ad.image_url}" alt="${ad.name}" style="width:100%;border-radius:8px;object-fit:cover;max-height:160px;">`;
+        // Portrait/square/landscape: always full size, no max-height
+        bannerLink.innerHTML = `<img src="${ad.image_url}" alt="${ad.name}" style="width:100%;height:auto;max-height:none;object-fit:contain;display:block;border-radius:8px;background:#ffffff;">`;
       } else {
         bannerLink.innerHTML = `
           <div style="min-height:140px;padding:18px;background:#f8fafc;border-radius:8px;display:flex;flex-direction:column;justify-content:center;">
