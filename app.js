@@ -1,4 +1,4 @@
-﻿try { localStorage.removeItem('HisarKiAwaaz_custom_ads'); } catch (_) { }
+try { localStorage.removeItem('HisarKiAwaaz_custom_ads'); } catch (_) { }
 /**
  * HisarKiAwaaz (हिसार की आवाज़) — Public Website Application Logic
  * Covers: Homepage, Category Page, Search Page, Article Page
@@ -641,7 +641,7 @@ function renderSpotlightFromData(articles) {
 
   const categoryName = spotlight.category_name || spotlight.categories?.name || 'हिसार विशेष';
   const imgUrl = spotlight.featured_image || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
-  const authorName = spotlight.author_name || 'HisarKiAwaaz Bureau';
+  const authorName = (spotlight.author_name || 'HisarKiAwaaz Bureau').replace(/HisarKiAawaj/gi, 'HisarKiAwaaz');
   const timeText = formatTimeAgo(spotlight.published_at || spotlight.created_at);
 
   container.innerHTML = `
@@ -688,7 +688,7 @@ function renderSpotlightFromData(articles) {
             <div class="hero-side-info">
               <h3 class="hero-side-title">${art.title}</h3>
               <div class="hero-side-meta">
-                <span>${art.author_name || 'HisarKiAwaaz'}</span>
+                <span>${(art.author_name || 'HisarKiAwaaz').replace(/HisarKiAawaj/gi, 'HisarKiAwaaz')}</span>
                 <span>·</span>
                 <span>${cat}</span>
                 <span class="hero-side-time">${formatTimeAgo(art.published_at || art.created_at)}</span>
@@ -953,18 +953,16 @@ function applyLiveAdsToSlot(slotId, adsInSlot, variant) {
 
     return `
       <a href="${href}" class="ad-banner-link ad-slot-card" target="_blank" rel="noopener noreferrer">
-        <span class="ad-slot-micro-badge">विज्ञापन · AD</span>
         ${ad.image_url ? `
           <div class="ad-slot-media-wrap">
             <img src="${ad.image_url}" alt="${sponsorLabel}" loading="lazy" class="${imgClass}">
           </div>
         ` : ''}
-        ${(sponsorLabel || ctaText) ? `
-          <div class="ad-slot-caption-bar">
-            <span class="ad-slot-caption-text">${sponsorLabel}</span>
-            ${ctaText ? `<span class="ad-slot-cta-btn">${ctaText}</span>` : ''}
-          </div>
-        ` : ''}
+        <div class="ad-slot-caption-bar">
+          <span class="ad-slot-inline-tag">AD</span>
+          <span class="ad-slot-caption-text">${sponsorLabel}</span>
+          ${ctaText ? `<span class="ad-slot-cta-btn">${ctaText}</span>` : ''}
+        </div>
       </a>
     `;
   }).join('');

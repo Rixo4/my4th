@@ -75,13 +75,21 @@ body {
   top: 0 !important;
 }
 
-/* Suppress Google Translate default top bar & floating tooltips */
+/* Suppress Google Translate default top bar, floating G icon & tooltips */
 .goog-te-banner-frame.skiptranslate,
 iframe.goog-te-banner-frame,
 body > .skiptranslate,
 #goog-gt-tt,
-.goog-te-balloon-frame {
+.goog-te-balloon-frame,
+#google_translate_element,
+.goog-te-gadget,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-l4eHX-hSRGPd,
+.VIpgJd-ZVi9od-ORHb-OEVmcd {
   display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 .goog-text-highlight {
   background: none !important;
@@ -361,8 +369,8 @@ img {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
-  flex: 1;
+  flex: 0 0 auto;
+  flex-shrink: 0;
 }
 
 .btn-hamburger-toggle {
@@ -393,20 +401,14 @@ img {
 .aajtak-nav-links {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 14px;
+  flex: 1 1 auto;
   overflow-x: auto;
+  flex-wrap: nowrap;
   white-space: nowrap;
   scrollbar-width: none;
-  padding: 10px 0;
+  padding: 10px 4px;
   min-width: 0;
-}
-
-@media (min-width: 1200px) {
-  .aajtak-nav-links {
-    overflow: visible;
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
 }
 
 .aajtak-nav-links::-webkit-scrollbar {
@@ -778,7 +780,21 @@ img {
   text-align: left;
 }
 
+.ad-slot-inline-tag {
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #64748b;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
 .ad-slot-caption-text {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
