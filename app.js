@@ -823,58 +823,57 @@ function renderTrendingPillsFromArticles(articles) {
   `).join('');
 }
 
-// Render Ads from Database — groups by placement, handles overflow & missing slots via Right Compact Boxes
+// Render Ads from Database — SIDEBAR-FIRST PRIORITY: fill right sidebar empty space first, then overflow to top/infeed/bottom slots
 function renderAdvertisementsFromData(ads) {
-  const grouped = {
-    top_leaderboard: [],
-    infeed_between_hero: [],
-    infeed_between_rows: [],
-    infeed_card: [],
-    in_article: [],
-    sidebar_carousel: [],
-    our_clients: []
-  };
+  const allAds = ads || [];
+  const sidebarCarouselAds = allAds.filter(a => a.placement === 'sidebar_carousel');
+  const otherAds = allAds.filter(a => a.placement !== 'sidebar_carousel');
 
-  (ads || []).forEach(ad => {
-    if (grouped[ad.placement]) {
-      grouped[ad.placement].push(ad);
-    } else {
-      grouped.our_clients.push(ad);
-    }
-  });
-
-  const compactOverflowAds = [];
-
-  function routeSlot(slotId, list, variant, maxPrimary) {
-    const el = document.getElementById(slotId);
-    if (!el) {
-      // Slot doesn't exist on this page (e.g. category/search) — route to right-side compact boxes
-      compactOverflowAds.push(...list);
-      return;
-    }
-    const primary = list.slice(0, maxPrimary);
-    const overflow = list.slice(maxPrimary);
-    applyLiveAdsToSlot(slotId, primary, variant);
-    compactOverflowAds.push(...overflow);
+  if (sidebarCarouselAds.length > 0) {
+    appState.sidebarCarouselAds = sidebarCarouselAds;
   }
 
-  routeSlot('adSlotTopLeaderboard', grouped.top_leaderboard, 'leaderboard', 2);
-  routeSlot('adSlotBetweenHeroAndGrid', grouped.infeed_between_hero, 'infeed', 2);
-  routeSlot('adSlotBetweenNewsRows', grouped.infeed_between_rows, 'infeed', 2);
+  // Priority 1: Fill Right Sidebar Compact Boxes first (up to 4 ads in a clean 2x2 grid)
+  const hasRightSidebar = Boolean(document.getElementById('adSlotRightCompactBoxes'));
+  const SIDEBAR_BOX_CAPACITY = 4;
+  const sidebarBoxAds = hasRightSidebar ? otherAds.slice(0, SIDEBAR_BOX_CAPACITY) : [];
+  const overflowAds = hasRightSidebar ? otherAds.slice(SIDEBAR_BOX_CAPACITY) : otherAds;
 
-  // If infeed_card or in_article aren't rendered inline on this page, route them to right-side boxes
-  if (!document.getElementById('hisarNewsGrid')) {
-    compactOverflowAds.push(...grouped.infeed_card, ...grouped.in_article);
+  renderRightCompactAdBoxes(sidebarBoxAds);
+
+  // Priority 2: Only use Top / In-Feed / Bottom slots when overflow ads exist beyond the sidebar
+  const topOverflow = overflowAds.filter(a => a.placement === 'top_leaderboard');
+  const heroOverflow = overflowAds.filter(a => a.placement === 'infeed_between_hero');
+  const rowsOverflow = overflowAds.filter(a => a.placement !== 'top_leaderboard' && a.placement !== 'infeed_between_hero');
+
+  // If overflow ads don't match specific slot IDs on this page, distribute across available slots
+  const remainingPool = [];
+  if (document.getElementById('adSlotTopLeaderboard')) {
+    applyLiveAdsToSlot('adSlotTopLeaderboard', topOverflow.slice(0, 2), 'leaderboard');
+    remainingPool.push(...topOverflow.slice(2));
   } else {
-    compactOverflowAds.push(...grouped.in_article);
+    remainingPool.push(...topOverflow);
   }
 
-  if (grouped.sidebar_carousel.length > 0) {
-    appState.sidebarCarouselAds = grouped.sidebar_carousel;
+  if (document.getElementById('adSlotBetweenHeroAndGrid')) {
+    applyLiveAdsToSlot('adSlotBetweenHeroAndGrid', heroOverflow.slice(0, 2), 'infeed');
+    remainingPool.push(...heroOverflow.slice(2));
+  } else {
+    remainingPool.push(...heroOverflow);
   }
 
-  renderRightCompactAdBoxes(compactOverflowAds);
-  renderOurClientsFromAds(grouped.our_clients);
+  const bottomList = [...rowsOverflow, ...remainingPool];
+  if (document.getElementById('adSlotBetweenNewsRows')) {
+    applyLiveAdsToSlot('adSlotBetweenNewsRows', bottomList.slice(0, 2), 'infeed');
+    // If still more than 2 bottom overflow ads, append them to right sidebar boxes so none are ever dropped
+    if (bottomList.length > 2) {
+      renderRightCompactAdBoxes([...sidebarBoxAds, ...bottomList.slice(2)]);
+    }
+  } else if (bottomList.length > 0) {
+    renderRightCompactAdBoxes([...sidebarBoxAds, ...bottomList]);
+  }
+
+  renderOurClientsFromAds([]);
 }
 
 function renderRightCompactAdBoxes(ads) {
