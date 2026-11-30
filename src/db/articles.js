@@ -1,4 +1,4 @@
-import { getDb } from './index.js';
+﻿import { getDb } from './index.js';
 
 // ---------------------------------------------------------------------------
 // VISIBILITY GUARD — used by all public queries
@@ -20,7 +20,7 @@ export function createArticle(data) {
     content,
     featuredImage = null,
     categoryId = null,
-    authorName = 'HisarKiAawaj Bureau',
+    authorName = 'HisarKiAwaaz Bureau',
     status = 'draft',
     isFeatured = 0,
     seoTitle = null,

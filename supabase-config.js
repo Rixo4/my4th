@@ -1,5 +1,5 @@
-/**
- * HisarKiAawaj — Supabase Client Configuration
+﻿/**
+ * HisarKiAwaaz — Supabase Client Configuration
  */
 
 (function() {
@@ -19,16 +19,16 @@
   let storedKey = null;
 
   try {
-    storedUrl = localStorage.getItem('hisarkiaawaj_supabase_url');
-    storedKey = localStorage.getItem('hisarkiaawaj_supabase_anon_key');
+    storedUrl = localStorage.getItem('HisarKiAwaaz_supabase_url');
+    storedKey = localStorage.getItem('HisarKiAwaaz_supabase_anon_key');
 
     // Clean out legacy placeholder keys from localStorage if present
     if (storedUrl && (storedUrl.includes('your-project-id') || storedUrl.trim() === '')) {
-      localStorage.removeItem('hisarkiaawaj_supabase_url');
+      localStorage.removeItem('HisarKiAwaaz_supabase_url');
       storedUrl = null;
     }
     if (storedKey && (storedKey.includes('your-supabase-anon-key') || storedKey.trim() === '')) {
-      localStorage.removeItem('hisarkiaawaj_supabase_anon_key');
+      localStorage.removeItem('HisarKiAwaaz_supabase_anon_key');
       storedKey = null;
     }
   } catch (e) {}

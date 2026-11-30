@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Login | HisarKiAawaj (हिसार की आवाज़)</title>
+  <title>Admin Login | HisarKiAwaaz (हिसार की आवाज़)</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,8 +15,8 @@
   <script>
     // Always clear legacy cached dummy keys
     try {
-      localStorage.removeItem('hisarkiaawaj_supabase_url');
-      localStorage.removeItem('hisarkiaawaj_supabase_anon_key');
+      localStorage.removeItem('HisarKiAwaaz_supabase_url');
+      localStorage.removeItem('HisarKiAwaaz_supabase_anon_key');
     } catch (e) {}
 
     window.SUPABASE_CONFIG = {
@@ -376,7 +376,7 @@
         hideAlert();
 
         try {
-          if (!window.HisarKiAawaj?.isSupabaseConfigured()) {
+          if (!window.HisarKiAwaaz?.isSupabaseConfigured()) {
             showAlert('Demonstration mode: Entering Admin Dashboard with local administrator profile...', 'info');
             setTimeout(() => {
               window.location.href = 'dashboard.html?demo=true';
@@ -384,7 +384,7 @@
             return;
           }
 
-          const { user, profile } = await window.HisarKiAawaj.signInAdmin(email, password);
+          const { user, profile } = await window.HisarKiAwaaz.signInAdmin(email, password);
           showAlert(`Welcome, ${profile.full_name || 'Admin'}! Redirecting to dashboard...`, 'info');
           setTimeout(() => {
             window.location.href = 'dashboard.html';
@@ -405,8 +405,8 @@
         const url = configUrlInput.value.trim();
         const key = configKeyInput.value.trim();
         if (url && key) {
-          localStorage.setItem('hisarkiaawaj_supabase_url', url);
-          localStorage.setItem('hisarkiaawaj_supabase_anon_key', key);
+          localStorage.setItem('HisarKiAwaaz_supabase_url', url);
+          localStorage.setItem('HisarKiAwaaz_supabase_anon_key', key);
           window.location.reload();
         } else {
           alert('Please enter both Supabase URL and Anon Key.');
@@ -416,7 +416,7 @@
       // Check if already authenticated as admin in background -> Auto redirect
       (async () => {
         try {
-          const session = await window.HisarKiAawaj?.checkAdminSession();
+          const session = await window.HisarKiAwaaz?.checkAdminSession();
           if (session) {
             window.location.href = 'dashboard.html';
           }

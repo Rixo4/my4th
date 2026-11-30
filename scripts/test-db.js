@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+﻿import assert from 'node:assert';
 import { getDb, closeDb } from '../src/db/index.js';
 import { hashPassword, verifyPassword, createAdminUser, findAdminByUsername } from '../src/db/auth.js';
 import { createCategory, listCategories, getCategoryBySlug } from '../src/db/categories.js';
@@ -40,7 +40,7 @@ try {
 
   // Test 3: Admin User Persistence
   console.log('\nTest 3: Verifying admin user creation...');
-  const testUser = `tester_${Date.now()}@hisarkiaawaj.com`;
+  const testUser = `tester_${Date.now()}@HisarKiAwaaz.com`;
   const admin = createAdminUser({
     username: testUser,
     password: testPassword,

@@ -1,4 +1,4 @@
-import http from 'node:http';
+﻿import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -215,7 +215,7 @@ function formatArticle(a) {
     excerpt: a.excerpt || '',
     content: a.content || '',
     featured_image: a.featured_image || null,
-    author_name: a.author_name || 'HisarKiAawaj Bureau',
+    author_name: a.author_name || 'HisarKiAwaaz Bureau',
     status: a.status,
     is_featured: Boolean(a.is_featured),
     views_count: Number(a.views_count || 0),
@@ -710,7 +710,7 @@ server.listen(config.port, () => {
   loadSessionsFromDb();
 
   console.log(`\n======================================================`);
-  console.log(`🚀 HisarKiAawaj Web Server is LIVE!`);
+  console.log(`🚀 HisarKiAwaaz Web Server is LIVE!`);
   console.log(`📡 Public News Portal : http://localhost:${config.port}`);
   console.log(`🔑 Admin Login Portal : http://localhost:${config.port}/admin/login.html`);
   console.log(`📊 Admin Dashboard    : http://localhost:${config.port}/admin/dashboard.html`);

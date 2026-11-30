@@ -1,10 +1,10 @@
-import { getDb, closeDb } from '../src/db/index.js';
+﻿import { getDb, closeDb } from '../src/db/index.js';
 import { createAdminUser, findAdminByUsername } from '../src/db/auth.js';
 import { createCategory, listCategories } from '../src/db/categories.js';
 import { createArticle, listAllArticles } from '../src/db/articles.js';
 import { config } from '../src/config.js';
 
-console.log('🌱 Starting database seeding for HisarKiAawaj...');
+console.log('🌱 Starting database seeding for HisarKiAwaaz...');
 
 const db = getDb();
 

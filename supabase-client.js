@@ -1,5 +1,5 @@
-/**
- * HisarKiAawaj — Data Client & Service Layer
+﻿/**
+ * HisarKiAwaaz — Data Client & Service Layer
  * Supports both:
  * 1. Cloud Supabase (when configured via window.SUPABASE_CONFIG or localStorage)
  * 2. Self-Hosted Local Node.js + SQLite REST Backend (Fallback when running on localhost)
@@ -818,7 +818,7 @@ async function deleteAdvertisement(id) {
 }
 
 // Export functions to window
-window.HisarKiAawaj = {
+window.HisarKiAwaaz = {
   getSupabase,
   isCloudSupabaseConfigured,
   isLocalBackend,

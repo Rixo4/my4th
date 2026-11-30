@@ -1,4 +1,4 @@
-import http from 'node:http';
+﻿import http from 'node:http';
 import server from '../src/server.js';
 
 function request(path, options = {}) {
@@ -44,7 +44,7 @@ async function run() {
     const loginRes = await request('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'admin@hisarkiaawaj.com', password: 'Admin@12345' })
+      body: JSON.stringify({ email: 'admin@HisarKiAwaaz.com', password: 'Admin@12345' })
     });
     console.log(`\n5. POST /api/auth/login -> Status: ${loginRes.status}`);
     const loginData = JSON.parse(loginRes.data);

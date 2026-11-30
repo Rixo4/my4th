@@ -1,6 +1,6 @@
-try { localStorage.removeItem('hisarkiaawaj_custom_ads'); } catch (_) { }
+﻿try { localStorage.removeItem('HisarKiAwaaz_custom_ads'); } catch (_) { }
 /**
- * HisarKiAawaj (हिसार की आवाज़) — Public Website Application Logic
+ * HisarKiAwaaz (हिसार की आवाज़) — Public Website Application Logic
  * Covers: Homepage, Category Page, Search Page, Article Page
  * Integrates live Supabase PostgreSQL data with graceful fallback.
  */
@@ -217,7 +217,7 @@ function setupLanguageSwitcher() {
 
   // Restore saved preference
   try {
-    const saved = localStorage.getItem('hisarkiaawaj_lang');
+    const saved = localStorage.getItem('HisarKiAwaaz_lang');
     if (saved === 'en' || saved === 'hi') {
       appState.lang = saved;
     }
@@ -234,7 +234,7 @@ function setupLanguageSwitcher() {
 
   btn.addEventListener('click', () => {
     appState.lang = appState.lang === 'hi' ? 'en' : 'hi';
-    try { localStorage.setItem('hisarkiaawaj_lang', appState.lang); } catch (_) { }
+    try { localStorage.setItem('HisarKiAwaaz_lang', appState.lang); } catch (_) { }
     btn.textContent = appState.lang === 'hi' ? 'EN / हिंदी' : 'हिंदी / EN';
 
     applyStaticUiTranslations(appState.lang);
@@ -418,9 +418,9 @@ function setupNavbarUtilityButtons() {
         (a.excerpt && a.excerpt.toLowerCase().includes(q))
       ).slice(0, 4);
 
-      if (matches.length === 0 && window.HisarKiAawaj?.isSupabaseConfigured()) {
+      if (matches.length === 0 && window.HisarKiAwaaz?.isSupabaseConfigured()) {
         try {
-          const liveResults = await window.HisarKiAawaj.searchPublicArticles(q, { limit: 4 });
+          const liveResults = await window.HisarKiAwaaz.searchPublicArticles(q, { limit: 4 });
           if (liveResults && liveResults.length > 0) matches = liveResults;
         } catch (_) { }
       }
@@ -473,9 +473,9 @@ function setupNavbarUtilityButtons() {
 // 6. BREAKING NEWS TICKER — rotating clickable headlines
 // ============================================================================
 async function loadBreakingArticles() {
-  if (window.HisarKiAawaj?.isSupabaseConfigured()) {
+  if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
     try {
-      const articles = await window.HisarKiAawaj.getPublicArticles({ limit: 6 });
+      const articles = await window.HisarKiAwaaz.getPublicArticles({ limit: 6 });
       if (articles && articles.length > 0) {
         appState.breakingItems = articles.map(a => ({ title: a.title, slug: a.slug }));
         return;
@@ -601,16 +601,16 @@ async function initHomePage() {
     }
   }
 
-  if (window.HisarKiAawaj?.isSupabaseConfigured()) {
+  if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
     try {
       // Load ads first so carousel can use them
-      const ads = await window.HisarKiAawaj.getActiveAdvertisements();
+      const ads = await window.HisarKiAwaaz.getActiveAdvertisements();
       if (ads && ads.length > 0) {
         appState.activeAds = ads;
         renderAdvertisementsFromData(ads);
       }
 
-      const articles = await window.HisarKiAawaj.getPublicArticles({ limit: 12 });
+      const articles = await window.HisarKiAwaaz.getPublicArticles({ limit: 12 });
       if (articles && articles.length > 0) {
         renderAll(articles);
       } else {
@@ -658,7 +658,7 @@ function renderSpotlightFromData(articles) {
         <h2 class="spotlight-headline">${spotlight.title}</h2>
         <p class="spotlight-excerpt">${spotlight.excerpt || ''}</p>
         <div class="spotlight-meta-footer">
-          <span>${spotlight.author_name || 'HisarKiAawaj Bureau'}</span>
+          <span>${spotlight.author_name || 'HisarKiAwaaz Bureau'}</span>
           <span>🕒 ${formatTimeAgo(spotlight.published_at || spotlight.created_at)}</span>
         </div>
       </div>
@@ -998,9 +998,9 @@ async function initCategoryPage() {
   });
 
   // Set page meta
-  document.title = `${meta.name} समाचार | HisarKiAawaj`;
+  document.title = `${meta.name} समाचार | HisarKiAwaaz`;
   const titleEl = document.getElementById('categoryPageTitle');
-  if (titleEl) titleEl.textContent = `${meta.name} समाचार | HisarKiAawaj`;
+  if (titleEl) titleEl.textContent = `${meta.name} समाचार | HisarKiAwaaz`;
   document.getElementById('categoryTitle')?.textContent && (document.getElementById('categoryTitle').textContent = meta.name);
   document.getElementById('categoryDesc')?.textContent && (document.getElementById('categoryDesc').textContent = meta.desc);
   document.getElementById('categoryBadge')?.textContent && (document.getElementById('categoryBadge').textContent = (meta.nameEn || meta.name).toUpperCase());
@@ -1086,9 +1086,9 @@ async function loadCategoryArticles(slug, append = false) {
   let articles = [];
   let totalCount = 0;
 
-  if (window.HisarKiAawaj?.isSupabaseConfigured()) {
+  if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
     try {
-      const result = await window.HisarKiAawaj.getPublicArticles({
+      const result = await window.HisarKiAwaaz.getPublicArticles({
         limit: CATEGORY_PAGE_SIZE,
         categorySlug: slug,
         offset: categoryOffset,
@@ -1139,7 +1139,7 @@ async function loadCategoryArticles(slug, append = false) {
           <h2 class="spotlight-headline">${hero.title}</h2>
           <p class="spotlight-excerpt">${hero.excerpt || ''}</p>
           <div class="spotlight-meta-footer">
-            <span>${hero.author_name || 'HisarKiAawaj Bureau'}</span>
+            <span>${hero.author_name || 'HisarKiAwaaz Bureau'}</span>
             <span>🕒 ${formatTimeAgo(hero.published_at)}</span>
           </div>
         </div>
@@ -1223,9 +1223,9 @@ async function initSearchPage() {
 
   let results = [];
 
-  if (window.HisarKiAawaj?.isSupabaseConfigured()) {
+  if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
     try {
-      results = await window.HisarKiAawaj.searchPublicArticles(query, { limit: 20 });
+      results = await window.HisarKiAwaaz.searchPublicArticles(query, { limit: 20 });
       results = results || [];
     } catch (err) {
       console.warn('Search failed:', err);

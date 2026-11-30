@@ -1,4 +1,4 @@
-import path from 'node:path';
+﻿import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -10,7 +10,7 @@ export const config = {
   dbPath: process.env.DB_PATH || path.join(rootDir, 'data', 'news.db'),
   uploadDir: process.env.UPLOAD_DIR || path.join(rootDir, 'uploads'),
   rootDir,
-  sessionSecret: process.env.SESSION_SECRET || 'hisarkiaawaj_secret_session_key_2026',
+  sessionSecret: process.env.SESSION_SECRET || 'HisarKiAwaaz_secret_session_key_2026',
   defaultAdmin: {
     username: process.env.ADMIN_USERNAME || 'hisarkiawaaz@gmail.com',
     password: process.env.ADMIN_PASSWORD || 'Hisarkiawaaz@09',

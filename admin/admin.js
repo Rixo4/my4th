@@ -1,5 +1,5 @@
-/**
- * HisarKiAawaj — Admin Dashboard Application Logic
+﻿/**
+ * HisarKiAwaaz — Admin Dashboard Application Logic
  * Powers News CMS, Rich Text Editor, Category Manager, Ad Manager, and Supabase integration
  */
 
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // 1. AUTHENTICATION & SESSION CHECK
 // ============================================================================
 async function initAdminSession() {
-  const isConfigured = window.HisarKiAawaj?.isSupabaseConfigured();
+  const isConfigured = window.HisarKiAwaaz?.isSupabaseConfigured();
 
   if (!isConfigured) {
     // Demonstration Mode with warning pill
@@ -44,7 +44,7 @@ async function initAdminSession() {
     return;
   }
 
-  const sessionData = await window.HisarKiAawaj.requireAdminAuth('login.html');
+  const sessionData = await window.HisarKiAwaaz.requireAdminAuth('login.html');
   if (sessionData && sessionData.profile) {
     adminState.activeAdmin = sessionData.profile;
     document.getElementById('sidebarAdminName').textContent = sessionData.profile.full_name || sessionData.profile.email;
@@ -53,7 +53,7 @@ async function initAdminSession() {
   // Logout handler
   document.getElementById('btnAdminLogout')?.addEventListener('click', async () => {
     if (confirm('Are you sure you want to sign out from the Admin Portal?')) {
-      await window.HisarKiAawaj.signOutAdmin();
+      await window.HisarKiAwaaz.signOutAdmin();
       window.location.href = 'login.html';
     }
   });
@@ -62,8 +62,8 @@ async function initAdminSession() {
 function setupStatusIndicator() {
   const pill = document.getElementById('supabaseStatusPill');
   const text = document.getElementById('supabaseStatusText');
-  const isCloud = window.HisarKiAawaj?.isCloudSupabaseConfigured?.();
-  const isConfigured = window.HisarKiAawaj?.isSupabaseConfigured();
+  const isCloud = window.HisarKiAwaaz?.isCloudSupabaseConfigured?.();
+  const isConfigured = window.HisarKiAwaaz?.isSupabaseConfigured();
 
   if (isCloud) {
     pill.className = 'connection-status-pill connected';
@@ -134,10 +134,10 @@ async function loadDashboardMetrics() {
   let articles = [];
   let ads = [];
 
-  if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-    const res = await window.HisarKiAawaj.getAdminArticles({ pageSize: 50 });
+  if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+    const res = await window.HisarKiAwaaz.getAdminArticles({ pageSize: 50 });
     articles = res?.articles || [];
-    ads = await window.HisarKiAawaj.getAdminAdvertisements() || [];
+    ads = await window.HisarKiAwaaz.getAdminAdvertisements() || [];
   }
   // No fallback demo data — show empty state if backend unavailable
 
@@ -202,8 +202,8 @@ async function loadManageNews() {
   const categoryId = catFilter ? catFilter.value : '';
 
   let articles = [];
-  if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-    const res = await window.HisarKiAawaj.getAdminArticles({ status, search, categoryId, pageSize: 50 });
+  if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+    const res = await window.HisarKiAwaaz.getAdminArticles({ status, search, categoryId, pageSize: 50 });
     articles = res?.articles || [];
   }
   // No demo fallback — only real DB articles shown
@@ -318,13 +318,13 @@ function setupArticleEditor() {
     };
     reader.readAsDataURL(file);
 
-    if (window.HisarKiAawaj?.isSupabaseConfigured()) {
+    if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
       showAdminToast('⏳ Uploading image to Supabase...');
       const submitBtns = form.querySelectorAll('button[type="submit"]');
       submitBtns.forEach(btn => btn.disabled = true);
 
       try {
-        const publicUrl = await window.HisarKiAawaj.uploadMediaFile(file, 'featured');
+        const publicUrl = await window.HisarKiAwaaz.uploadMediaFile(file, 'featured');
         imgUrlInput.value = publicUrl;
         previewImg.src = publicUrl;
         showAdminToast('✅ Featured image uploaded successfully!');
@@ -383,7 +383,7 @@ function setupArticleEditor() {
       const excerpt = document.getElementById('editorExcerpt').value.trim();
       const content = document.getElementById('editorContentCanvas').innerHTML.trim();
       const category_id = document.getElementById('editorCategorySelect').value || null;
-      const author_name = document.getElementById('editorAuthorName').value.trim() || 'HisarKiAawaj Bureau';
+      const author_name = document.getElementById('editorAuthorName').value.trim() || 'HisarKiAwaaz Bureau';
       const featured_image = imgUrlInput.value.trim() || 'https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=80';
       const status = statusSelect.value;
       const is_featured = document.getElementById('editorIsFeatured').checked;
@@ -426,8 +426,8 @@ function setupArticleEditor() {
         expires_at
       };
 
-      if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-        await window.HisarKiAawaj.saveArticle(articleData);
+      if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+        await window.HisarKiAwaaz.saveArticle(articleData);
         showAdminToast('✅ Article saved successfully in database!');
       } else {
         // Demo fallback update in memory/local
@@ -467,8 +467,8 @@ window.saveArticleWithExplicitStatus = function (targetStatus) {
 // Instant Toggle Publish / Unpublish from Table
 window.togglePublishArticle = async function (id) {
   try {
-    if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-      const updated = await window.HisarKiAawaj.togglePublishArticle(id);
+    if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+      const updated = await window.HisarKiAwaaz.togglePublishArticle(id);
       showAdminToast(updated.status === 'published' ? '🚀 Article published live!' : '⏸ Article reverted to draft.');
       await loadManageNews();
       await loadDashboardMetrics();
@@ -503,8 +503,8 @@ window.resetArticleEditor = function () {
 // Edit existing article
 window.editArticle = async function (id) {
   let art = null;
-  if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-    art = await window.HisarKiAawaj.getAdminArticleById(id);
+  if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+    art = await window.HisarKiAwaaz.getAdminArticleById(id);
   }
 
   if (!art) {
@@ -521,7 +521,7 @@ window.editArticle = async function (id) {
   document.getElementById('editorExcerpt').value = art.excerpt || '';
   document.getElementById('editorContentCanvas').innerHTML = art.content || '';
   document.getElementById('editorCategorySelect').value = art.category_id || '';
-  document.getElementById('editorAuthorName').value = art.author_name || 'HisarKiAawaj Bureau';
+  document.getElementById('editorAuthorName').value = art.author_name || 'HisarKiAwaaz Bureau';
   document.getElementById('editorFeaturedImgUrl').value = art.featured_image || '';
   document.getElementById('editorStatusSelect').value = art.status;
   document.getElementById('editorIsFeatured').checked = !!art.is_featured;
@@ -578,8 +578,8 @@ window.insertInlineImagePrompt = function () {
 async function loadCategories() {
   let categories = [];
   try {
-    if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-      categories = await window.HisarKiAawaj.getCategories() || [];
+    if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+      categories = await window.HisarKiAwaaz.getCategories() || [];
     }
   } catch (err) {
     console.warn('Could not fetch categories from backend:', err);
@@ -666,8 +666,8 @@ function setupCategoryModal() {
     const description = document.getElementById('categoryDescription').value.trim();
 
     try {
-      if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-        await window.HisarKiAawaj.saveCategory({ id, name, slug, description });
+      if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+        await window.HisarKiAwaaz.saveCategory({ id, name, slug, description });
         showAdminToast('Category saved successfully!');
       } else {
         if (id) {
@@ -691,8 +691,8 @@ function setupCategoryModal() {
 // ============================================================================
 async function loadAdvertisements() {
   let ads = [];
-  if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-    ads = await window.HisarKiAawaj.getAdminAdvertisements() || [];
+  if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+    ads = await window.HisarKiAwaaz.getAdminAdvertisements() || [];
   } else {
     ads = getFallbackAds();
   }
@@ -801,13 +801,13 @@ function setupAdModal() {
     };
     reader.readAsDataURL(file);
 
-    if (window.HisarKiAawaj?.isSupabaseConfigured()) {
+    if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
       showAdminToast('⏳ Uploading banner image...');
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
 
       try {
-        const publicUrl = await window.HisarKiAawaj.uploadMediaFile(file, 'ads');
+        const publicUrl = await window.HisarKiAwaaz.uploadMediaFile(file, 'ads');
         urlInput.value = publicUrl;
         preview.src = publicUrl;
         showAdminToast('✅ Banner image uploaded successfully!');
@@ -885,9 +885,9 @@ function setupAdModal() {
     if (!ad) return;
 
     ad.is_active = !ad.is_active;
-    if (window.HisarKiAawaj?.isSupabaseConfigured()) {
+    if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
       try {
-        await window.HisarKiAawaj.saveAdvertisement(ad);
+        await window.HisarKiAwaaz.saveAdvertisement(ad);
       } catch (err) {
         ad.is_active = !ad.is_active;
         alert('Status update failed: ' + err.message);
@@ -926,8 +926,8 @@ function setupAdModal() {
     };
 
     try {
-      if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-        await window.HisarKiAawaj.saveAdvertisement(adData);
+      if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+        await window.HisarKiAwaaz.saveAdvertisement(adData);
         showAdminToast('✅ Advertisement saved successfully!');
       } else {
         if (id) {
@@ -1005,8 +1005,8 @@ function setupDeleteModal() {
 
     try {
       if (type === 'purge-article') {
-        if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-          await window.HisarKiAawaj.purgeArticle(id);
+        if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+          await window.HisarKiAwaaz.purgeArticle(id);
         }
         showAdminToast('Article permanently deleted from database.');
         closeDeleteModal();
@@ -1015,10 +1015,10 @@ function setupDeleteModal() {
         return;
       }
 
-      if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-        if (type === 'article') await window.HisarKiAawaj.deleteArticle(id);
-        if (type === 'category') await window.HisarKiAawaj.deleteCategory(id);
-        if (type === 'ad') await window.HisarKiAawaj.deleteAdvertisement(id);
+      if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+        if (type === 'article') await window.HisarKiAwaaz.deleteArticle(id);
+        if (type === 'category') await window.HisarKiAwaaz.deleteCategory(id);
+        if (type === 'ad') await window.HisarKiAwaaz.deleteAdvertisement(id);
       } else {
         if (type === 'article') adminState.articles = adminState.articles.filter(a => a.id !== id);
         if (type === 'category') adminState.categories = adminState.categories.filter(c => c.id !== id);
@@ -1049,8 +1049,8 @@ window.loadTrashView = async function () {
 
   try {
     let trashed = [];
-    if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-      trashed = await window.HisarKiAawaj.getTrashedArticles();
+    if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+      trashed = await window.HisarKiAwaaz.getTrashedArticles();
     }
 
     if (!trashed || trashed.length === 0) {
@@ -1086,8 +1086,8 @@ window.loadTrashView = async function () {
 
 window.restoreTrashedArticle = async function (id) {
   try {
-    if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-      await window.HisarKiAawaj.restoreArticle(id);
+    if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+      await window.HisarKiAwaaz.restoreArticle(id);
     }
     showAdminToast('✅ Article restored successfully!');
     loadTrashView();
@@ -1113,8 +1113,8 @@ function setupSettingsView() {
     const url = urlInput.value.trim();
     const key = keyInput.value.trim();
     if (url && key) {
-      localStorage.setItem('hisarkiaawaj_supabase_url', url);
-      localStorage.setItem('hisarkiaawaj_supabase_anon_key', key);
+      localStorage.setItem('HisarKiAwaaz_supabase_url', url);
+      localStorage.setItem('HisarKiAwaaz_supabase_anon_key', key);
       showAdminToast('✅ Configuration saved. Reloading page...');
       setTimeout(() => window.location.reload(), 800);
     }
@@ -1124,7 +1124,7 @@ function setupSettingsView() {
     testBtn.disabled = true;
     testBtn.textContent = 'Testing connection...';
     try {
-      const sb = window.HisarKiAawaj?.getSupabase();
+      const sb = window.HisarKiAwaaz?.getSupabase();
       if (!sb) throw new Error('Supabase client could not be initialized.');
 
       const { data, error } = await sb.from('categories').select('count', { count: 'exact', head: true });

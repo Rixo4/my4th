@@ -1,14 +1,14 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="HisarKiAawaj — Read full verified local news report from Hisar and Haryana.">
-  <title id="pageMetaTitle">Article | HisarKiAawaj (हिसार की आवाज़)</title>
+  <meta name="description" content="HisarKiAwaaz — Read full verified local news report from Hisar and Haryana.">
+  <title id="pageMetaTitle">Article | HisarKiAwaaz (हिसार की आवाज़)</title>
 
   <!-- OpenGraph Social Sharing Tags -->
   <meta property="og:type" content="article">
-  <meta property="og:title" id="ogTitle" content="HisarKiAawaj News">
+  <meta property="og:title" id="ogTitle" content="HisarKiAwaaz News">
   <meta property="og:description" id="ogDesc" content="Local reporting from Hisar and Haryana.">
   <meta property="og:image" id="ogImage" content="">
 
@@ -203,7 +203,7 @@
       </div>
 
       <div class="masthead-center-brand">
-        <a href="index.html" class="express-brand-link" aria-label="HisarKiAawaj Homepage">
+        <a href="index.html" class="express-brand-link" aria-label="HisarKiAwaaz Homepage">
           <div class="express-logo-group">
             <div class="express-brand-seal">ह</div>
             <div class="express-brand-text">HisarKi<span>Aawaj</span></div>
@@ -311,7 +311,7 @@
       <div class="public-modal-header" style="background: #dc2626;">
         <div class="public-modal-title">
           <span>🔴</span>
-          <span>HisarKiAawaj Live Bulletin — सीधा प्रसारण</span>
+          <span>HisarKiAwaaz Live Bulletin — सीधा प्रसारण</span>
         </div>
         <span class="public-modal-close" id="closeLiveTvModal">&times;</span>
       </div>
@@ -339,7 +339,7 @@
       <div class="public-modal-header">
         <div class="public-modal-title">
           <span>📰</span>
-          <span>HisarKiAawaj Digital E-Paper · आज का अखबार</span>
+          <span>HisarKiAwaaz Digital E-Paper · आज का अखबार</span>
         </div>
         <span class="public-modal-close" id="closeEPaperModal">&times;</span>
       </div>
@@ -470,7 +470,7 @@
         <div class="article-meta-row">
           <div class="article-author-info">
             <span>✍️</span>
-            <span id="articleAuthorText">HisarKiAawaj Bureau</span>
+            <span id="articleAuthorText">HisarKiAwaaz Bureau</span>
             <span>•</span>
             <span id="articleDateText"></span>
           </div>
@@ -544,7 +544,7 @@
        ====================================================================== -->
   <footer class="site-footer">
     <div class="container footer-bottom-strip" style="border: none; padding-top: 0;">
-      <div>&copy; 2026 HisarKiAawaj Media · हिसार, हरियाणा। सर्वाधिकार सुरक्षित।</div>
+      <div>&copy; 2026 HisarKiAwaaz Media · हिसार, हरियाणा। सर्वाधिकार सुरक्षित।</div>
       <div><a href="index.html" style="color: #fff; font-weight: 700;">← मुख्य पृष्ठ पर लौटें</a></div>
     </div>
   </footer>
@@ -560,12 +560,12 @@
       }
 
       let article = null;
-      if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-        article = await window.HisarKiAawaj.getArticleBySlug(slug);
+      if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+        article = await window.HisarKiAwaaz.getArticleBySlug(slug);
       }
 
       // Fallback only if backend is not configured or offline
-      if (!article && !window.HisarKiAawaj?.isSupabaseConfigured()) {
+      if (!article && !window.HisarKiAwaaz?.isSupabaseConfigured()) {
         article = getFallbackArticleBySlug(slug);
       }
 
@@ -579,8 +579,8 @@
       }
 
       // Populate Article Data
-      document.title = `${article.title} | HisarKiAawaj`;
-      document.getElementById('pageMetaTitle').textContent = `${article.title} | HisarKiAawaj`;
+      document.title = `${article.title} | HisarKiAwaaz`;
+      document.getElementById('pageMetaTitle').textContent = `${article.title} | HisarKiAwaaz`;
       document.getElementById('ogTitle').content = article.title;
       document.getElementById('ogDesc').content = article.excerpt || article.title;
       document.getElementById('ogImage').content = article.featured_image || '';
@@ -594,14 +594,14 @@
       }
 
       document.getElementById('articleHeadlineText').textContent = article.title;
-      document.getElementById('articleAuthorText').textContent = article.author_name || 'HisarKiAawaj Bureau';
+      document.getElementById('articleAuthorText').textContent = article.author_name || 'HisarKiAwaaz Bureau';
       document.getElementById('articleDateText').textContent = formatDate(article.published_at || article.created_at);
       document.getElementById('articleFeaturedImg').src = article.featured_image || 'https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=1200';
       document.getElementById('articleBodyHtml').innerHTML = article.content || `<p>${article.excerpt}</p>`;
 
       // WhatsApp Share Link
       const shareUrl = encodeURIComponent(window.location.href);
-      const shareText = encodeURIComponent(`${article.title}\n\nपढ़ें HisarKiAawaj पर: `);
+      const shareText = encodeURIComponent(`${article.title}\n\nपढ़ें HisarKiAwaaz पर: `);
       const waLink = `https://api.whatsapp.com/send?text=${shareText}${shareUrl}`;
       document.getElementById('btnShareWa').href = waLink;
       const mobileWaBtn = document.getElementById('btnMobileWaShare');
@@ -618,8 +618,8 @@
     });
 
     async function loadInArticleAd() {
-      if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-        const ads = await window.HisarKiAawaj.getActiveAdvertisements();
+      if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
+        const ads = await window.HisarKiAwaaz.getActiveAdvertisements();
         const inArticleAd = ads?.find(a => a.placement === 'in_article' || a.placement === 'top_leaderboard');
         if (inArticleAd) {
           document.getElementById('inArticleSponsorTitle').textContent = inArticleAd.sponsor_title || inArticleAd.name;
@@ -632,9 +632,9 @@
 
     async function loadRelatedStories(categorySlug, currentSlug) {
       let articles = [];
-      if (window.HisarKiAawaj?.isSupabaseConfigured()) {
+      if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
         // Fetch articles from same category
-        const result = await window.HisarKiAawaj.getPublicArticles({
+        const result = await window.HisarKiAwaaz.getPublicArticles({
           limit: 4,
           categorySlug: categorySlug || null,
         }) || [];
@@ -715,7 +715,7 @@
           excerpt: 'शहर में भारी वाहनों के जाम से मुक्ति दिलाने के लिए 34 किमी लंबे नए ग्रीनफील्ड कॉरिडोर को अंतिम तकनीकी स्वीकृति मिल गई है।',
           content: '<p><strong>हिसार:</strong> हिसार शहर में बढ़ते भारी ट्रैफिक और जाम की समस्या से निपटने के लिए बहुप्रतीक्षित आउटर रिंग रोड परियोजना को सरकार से अंतिम तकनीकी व प्रशासनिक मंज़ूरी मिल गई है।</p><p>परियोजना के तहत रोहतक रोड से सिरसा रोड और राजगढ़ बाईपास को जोड़ने वाला 34 किलोमीटर लंबा नया फोर-लेन ग्रीनफील्ड कॉरिडोर तैयार किया जाएगा। इसके लिए लगभग 210 एकड़ भूमि के अधिग्रहण की प्रक्रिया अगले माह से शुरू होगी।</p><p>नगर निगम और पीडब्ल्यूडी अधिकारियों के अनुसार, इस कॉरिडोर के पूरा होने से शहर के अंदर भारी वाहनों का प्रवेश 60% तक कम हो जाएगा। साथ ही, औद्योगिक क्षेत्र और अनाज मंडी तक ट्रकों की सीधी आवाजाही आसान होगी। स्थानीय व्यापार मंडल ने इस फैसले का स्वागत करते हुए कहा कि इससे कारोबार को नई गति मिलेगी।</p>',
           featured_image: 'https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=80',
-          author_name: 'HisarKiAawaj Bureau',
+          author_name: 'HisarKiAwaaz Bureau',
           categories: { name: 'हिसार विशेष' },
           published_at: new Date().toISOString()
         },
