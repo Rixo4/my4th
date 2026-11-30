@@ -779,12 +779,12 @@ async function saveAdvertisement(adData) {
     }
 
     try {
-      // First try integer (1 / 0) as expected by the current database column
-      return await executeSave(isActive ? 1 : 0);
+      // DB column is boolean — try boolean first (true / false)
+      return await executeSave(Boolean(isActive));
     } catch (err) {
-      // If the schema was altered to boolean, automatically fallback to boolean (true / false)
-      if (err.message && (err.message.includes('type boolean') || err.message.includes('is of type boolean'))) {
-        return await executeSave(Boolean(isActive));
+      // If PostgREST schema cache is stale and thinks column is integer, fall back to integer
+      if (err.message && (err.message.includes('type integer') || err.message.includes('invalid input syntax for type integer'))) {
+        return await executeSave(isActive ? 1 : 0);
       }
       throw new Error(err.message || 'Failed to save advertisement');
     }
