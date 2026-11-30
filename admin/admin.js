@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ============================================================================
 async function initAdminSession() {
   const isConfigured = window.HisarKiAawaj?.isSupabaseConfigured();
-  
+
   if (!isConfigured) {
     // Demonstration Mode with warning pill
     adminState.activeAdmin = { email: 'hisarkiawaaz@gmail.com', role: 'admin', full_name: 'Administrator (Demo Mode)' };
@@ -90,7 +90,7 @@ function setupSidebarNav() {
   });
 }
 
-window.switchToView = function(viewId) {
+window.switchToView = function (viewId) {
   adminState.currentView = viewId;
 
   // Update sidebar active buttons
@@ -395,7 +395,7 @@ function setupArticleEditor() {
       if (expiresInput && expiresInput.value) {
         expires_at = new Date(expiresInput.value).toISOString();
       }
-      
+
       let published_at = dateInput.value ? new Date(dateInput.value).toISOString() : null;
       if (status === 'published' && !published_at) {
         published_at = new Date().toISOString();
@@ -449,7 +449,7 @@ function setupArticleEditor() {
 }
 
 // Explicit Status Trigger (Publish vs Draft buttons)
-window.saveArticleWithExplicitStatus = function(targetStatus) {
+window.saveArticleWithExplicitStatus = function (targetStatus) {
   const statusSelect = document.getElementById('editorStatusSelect');
   if (statusSelect) statusSelect.value = targetStatus;
 
@@ -465,7 +465,7 @@ window.saveArticleWithExplicitStatus = function(targetStatus) {
 };
 
 // Instant Toggle Publish / Unpublish from Table
-window.togglePublishArticle = async function(id) {
+window.togglePublishArticle = async function (id) {
   try {
     if (window.HisarKiAawaj?.isSupabaseConfigured()) {
       const updated = await window.HisarKiAawaj.togglePublishArticle(id);
@@ -479,7 +479,7 @@ window.togglePublishArticle = async function(id) {
 };
 
 // Reset Editor for adding new article
-window.resetArticleEditor = function() {
+window.resetArticleEditor = function () {
   document.getElementById('editorArticleId').value = '';
   document.getElementById('editorTitle').value = '';
   document.getElementById('editorSlug').value = '';
@@ -494,14 +494,14 @@ window.resetArticleEditor = function() {
   document.getElementById('editorSeoDesc').value = '';
   if (document.getElementById('editorLanguage')) document.getElementById('editorLanguage').value = 'hi';
   if (document.getElementById('editorExpiresAt')) document.getElementById('editorExpiresAt').value = '';
-  
+
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
   document.getElementById('editorPublishDate').value = now.toISOString().slice(0, 16);
 };
 
 // Edit existing article
-window.editArticle = async function(id) {
+window.editArticle = async function (id) {
   let art = null;
   if (window.HisarKiAawaj?.isSupabaseConfigured()) {
     art = await window.HisarKiAawaj.getAdminArticleById(id);
@@ -553,19 +553,19 @@ window.editArticle = async function(id) {
 };
 
 // Rich Editor Toolbar commands
-window.execEditorCommand = function(cmd, val = null) {
+window.execEditorCommand = function (cmd, val = null) {
   document.execCommand(cmd, false, val);
   document.getElementById('editorContentCanvas').focus();
 };
 
-window.insertEditorLink = function() {
+window.insertEditorLink = function () {
   const url = prompt('Enter link URL (e.g. https://...):');
   if (url) {
     document.execCommand('createLink', false, url);
   }
 };
 
-window.insertInlineImagePrompt = function() {
+window.insertInlineImagePrompt = function () {
   const url = prompt('Enter image URL:');
   if (url) {
     document.execCommand('insertImage', false, url);
@@ -634,7 +634,7 @@ function setupCategoryModal() {
   const modal = document.getElementById('categoryEditorModal');
   const form = document.getElementById('categoryEditorForm');
 
-  window.openAddCategoryModal = function() {
+  window.openAddCategoryModal = function () {
     document.getElementById('categoryId').value = '';
     document.getElementById('categoryName').value = '';
     document.getElementById('categorySlug').value = '';
@@ -643,7 +643,7 @@ function setupCategoryModal() {
     modal.classList.add('active');
   };
 
-  window.editCategory = function(id) {
+  window.editCategory = function (id) {
     const c = adminState.categories.find(x => String(x.id) === String(id));
     if (!c) return;
     document.getElementById('categoryId').value = c.id;
@@ -654,7 +654,7 @@ function setupCategoryModal() {
     modal.classList.add('active');
   };
 
-  window.closeCategoryModal = function() {
+  window.closeCategoryModal = function () {
     modal.classList.remove('active');
   };
 
@@ -782,7 +782,7 @@ function setupAdModal() {
 
   placementSelect?.addEventListener('change', updateAdPlacementTip);
 
-  window.clearAdImagePreview = function() {
+  window.clearAdImagePreview = function () {
     if (fileInput) fileInput.value = '';
     if (urlInput) urlInput.value = '';
     if (preview) preview.src = '';
@@ -836,7 +836,7 @@ function setupAdModal() {
     }
   });
 
-  window.openAddAdModal = function() {
+  window.openAddAdModal = function () {
     document.getElementById('adId').value = '';
     document.getElementById('adName').value = '';
     document.getElementById('adPlacement').value = 'top_leaderboard';
@@ -851,7 +851,7 @@ function setupAdModal() {
     modal.classList.add('active');
   };
 
-  window.editAd = function(id) {
+  window.editAd = function (id) {
     const ad = adminState.advertisements.find(a => String(a.id) === String(id));
     if (!ad) return;
 
@@ -876,11 +876,11 @@ function setupAdModal() {
     modal.classList.add('active');
   };
 
-  window.closeAdModal = function() {
+  window.closeAdModal = function () {
     modal.classList.remove('active');
   };
 
-  window.toggleAdStatus = async function(id) {
+  window.toggleAdStatus = async function (id) {
     const ad = adminState.advertisements.find(a => String(a.id) === String(id));
     if (!ad) return;
 
@@ -955,7 +955,7 @@ function setupDeleteModal() {
   const msgEl = document.getElementById('deleteModalMessage');
   const confirmBtn = document.getElementById('btnConfirmDelete');
 
-  window.promptDelete = function(type, id, explicitName) {
+  window.promptDelete = function (type, id, explicitName) {
     let name = explicitName;
     if (!name) {
       if (type === 'article') {
@@ -980,7 +980,7 @@ function setupDeleteModal() {
     modal.classList.add('active');
   };
 
-  window.promptPurgeArticle = function(id, explicitName) {
+  window.promptPurgeArticle = function (id, explicitName) {
     let name = explicitName;
     if (!name) {
       const art = (adminState.trashedArticles || []).find(a => String(a.id) === String(id)) || (adminState.articles || []).find(a => String(a.id) === String(id));
@@ -992,7 +992,7 @@ function setupDeleteModal() {
     modal.classList.add('active');
   };
 
-  window.closeDeleteModal = function() {
+  window.closeDeleteModal = function () {
     modal.classList.remove('active');
     adminState.deleteTarget = null;
   };
@@ -1041,7 +1041,7 @@ function setupDeleteModal() {
 }
 
 // Trash Bin View loader
-window.loadTrashView = async function() {
+window.loadTrashView = async function () {
   const tbody = document.getElementById('trashTbody');
   if (!tbody) return;
 
@@ -1084,7 +1084,7 @@ window.loadTrashView = async function() {
   }
 };
 
-window.restoreTrashedArticle = async function(id) {
+window.restoreTrashedArticle = async function (id) {
   try {
     if (window.HisarKiAawaj?.isSupabaseConfigured()) {
       await window.HisarKiAawaj.restoreArticle(id);

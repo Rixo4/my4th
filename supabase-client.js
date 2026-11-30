@@ -698,9 +698,11 @@ async function getActiveAdvertisements() {
     const { data, error } = await sb
       .from('advertisements')
       .select('*')
-      .eq('is_active', true)
-      .order('order_index', { ascending: true });
-    if (error) return [];
+      .eq('is_active', true);
+    if (error) {
+      console.warn('getActiveAdvertisements error:', error);
+      return [];
+    }
     return data || [];
   }
 
@@ -714,10 +716,12 @@ async function getAdminAdvertisements() {
     const sb = getSupabase();
     const { data, error } = await sb
       .from('advertisements')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) return [];
-    return data || [];
+      .select('*');
+    if (error) {
+      console.warn('getAdminAdvertisements error:', error);
+      return [];
+    }
+    return (data || []).reverse();
   }
 
   const res = await fetch(API_BASE + '/api/ads');
