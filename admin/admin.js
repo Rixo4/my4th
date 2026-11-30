@@ -644,7 +644,7 @@ function setupCategoryModal() {
   };
 
   window.editCategory = function(id) {
-    const c = adminState.categories.find(x => x.id === id);
+    const c = adminState.categories.find(x => String(x.id) === String(id));
     if (!c) return;
     document.getElementById('categoryId').value = c.id;
     document.getElementById('categoryName').value = c.name;
@@ -671,7 +671,7 @@ function setupCategoryModal() {
         showAdminToast('Category saved successfully!');
       } else {
         if (id) {
-          const item = adminState.categories.find(x => x.id === id);
+          const item = adminState.categories.find(x => String(x.id) === String(id));
           if (item) { item.name = name; item.slug = slug; item.description = description; }
         } else {
           adminState.categories.push({ id: 'cat_' + Date.now(), name, slug, description });
@@ -722,7 +722,7 @@ async function loadAdvertisementsTable() {
   tbody.innerHTML = adminState.advertisements.map(ad => `
     <tr>
       <td>
-        <img src="${ad.image_url}" style="width: 70px; height: 36px; object-fit: cover; border-radius: 4px;" alt="banner">
+        <img src="${ad.image_url}" style="width: 80px; height: 42px; object-fit: contain; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;" alt="banner">
       </td>
       <td>
         <span style="font-weight: 700; font-size: 12px; color: var(--text-dark);">
@@ -852,7 +852,7 @@ function setupAdModal() {
   };
 
   window.editAd = function(id) {
-    const ad = adminState.advertisements.find(a => a.id === id);
+    const ad = adminState.advertisements.find(a => String(a.id) === String(id));
     if (!ad) return;
 
     document.getElementById('adId').value = ad.id;
@@ -881,12 +881,18 @@ function setupAdModal() {
   };
 
   window.toggleAdStatus = async function(id) {
-    const ad = adminState.advertisements.find(a => a.id === id);
+    const ad = adminState.advertisements.find(a => String(a.id) === String(id));
     if (!ad) return;
 
     ad.is_active = !ad.is_active;
     if (window.HisarKiAawaj?.isSupabaseConfigured()) {
-      await window.HisarKiAawaj.saveAdvertisement(ad);
+      try {
+        await window.HisarKiAawaj.saveAdvertisement(ad);
+      } catch (err) {
+        ad.is_active = !ad.is_active;
+        alert('Status update failed: ' + err.message);
+        return;
+      }
     }
     showAdminToast(ad.is_active ? 'Advertisement activated!' : 'Advertisement paused.');
     loadAdvertisementsTable();
@@ -925,7 +931,7 @@ function setupAdModal() {
         showAdminToast('✅ Advertisement saved successfully!');
       } else {
         if (id) {
-          const item = adminState.advertisements.find(a => a.id === id);
+          const item = adminState.advertisements.find(a => String(a.id) === String(id));
           if (item) Object.assign(item, adData);
         } else {
           adminState.advertisements.push({ ...adData, id: 'ad_' + Date.now() });
