@@ -815,31 +815,96 @@ function renderTrendingPillsFromArticles(articles) {
   `).join('');
 }
 
-// Render Ads from Database — groups by placement so ALL active ads display cleanly
+// Render Ads from Database — groups by placement, handles overflow & missing slots via Right Compact Boxes
 function renderAdvertisementsFromData(ads) {
   const grouped = {
     top_leaderboard: [],
     infeed_between_hero: [],
     infeed_between_rows: [],
+    infeed_card: [],
+    in_article: [],
     sidebar_carousel: [],
     our_clients: []
   };
 
-  ads.forEach(ad => {
+  (ads || []).forEach(ad => {
     if (grouped[ad.placement]) {
       grouped[ad.placement].push(ad);
+    } else {
+      grouped.our_clients.push(ad);
     }
   });
 
-  applyLiveAdsToSlot('adSlotTopLeaderboard', grouped.top_leaderboard, 'leaderboard');
-  applyLiveAdsToSlot('adSlotBetweenHeroAndGrid', grouped.infeed_between_hero, 'infeed');
-  applyLiveAdsToSlot('adSlotBetweenNewsRows', grouped.infeed_between_rows, 'infeed');
+  const compactOverflowAds = [];
+
+  function routeSlot(slotId, list, variant, maxPrimary) {
+    const el = document.getElementById(slotId);
+    if (!el) {
+      // Slot doesn't exist on this page (e.g. category/search) — route to right-side compact boxes
+      compactOverflowAds.push(...list);
+      return;
+    }
+    const primary = list.slice(0, maxPrimary);
+    const overflow = list.slice(maxPrimary);
+    applyLiveAdsToSlot(slotId, primary, variant);
+    compactOverflowAds.push(...overflow);
+  }
+
+  routeSlot('adSlotTopLeaderboard', grouped.top_leaderboard, 'leaderboard', 2);
+  routeSlot('adSlotBetweenHeroAndGrid', grouped.infeed_between_hero, 'infeed', 2);
+  routeSlot('adSlotBetweenNewsRows', grouped.infeed_between_rows, 'infeed', 2);
+
+  // If infeed_card or in_article aren't rendered inline on this page, route them to right-side boxes
+  if (!document.getElementById('hisarNewsGrid')) {
+    compactOverflowAds.push(...grouped.infeed_card, ...grouped.in_article);
+  } else {
+    compactOverflowAds.push(...grouped.in_article);
+  }
 
   if (grouped.sidebar_carousel.length > 0) {
     appState.sidebarCarouselAds = grouped.sidebar_carousel;
   }
 
+  renderRightCompactAdBoxes(compactOverflowAds);
   renderOurClientsFromAds(grouped.our_clients);
+}
+
+function renderRightCompactAdBoxes(ads) {
+  const panel = document.getElementById('adSlotRightCompactBoxes');
+  const grid = document.getElementById('rightCompactAdsGrid');
+  if (!panel || !grid) return;
+
+  if (!ads || ads.length === 0) {
+    panel.style.display = 'none';
+    return;
+  }
+
+  grid.innerHTML = ads.map(ad => {
+    const label = ad.sponsor_title || ad.name || 'Sponsored';
+    return `
+      <a href="${ad.destination_url || '#'}" class="sidebar-compact-ad-box" target="_blank" rel="noopener noreferrer" title="${label}">
+        <span class="sidebar-compact-ad-tag">AD</span>
+        ${ad.image_url ? `<img src="${ad.image_url}" alt="${label}" loading="lazy">` : ''}
+        <div class="sidebar-compact-ad-name">${ad.name || label}</div>
+      </a>
+    `;
+  }).join('');
+
+  panel.style.display = '';
+}
+
+async function loadAndRenderPageAds() {
+  if (!window.HisarKiAwaaz?.isSupabaseConfigured()) return;
+  try {
+    const ads = await window.HisarKiAwaaz.getActiveAdvertisements();
+    if (ads && ads.length > 0) {
+      appState.activeAds = ads;
+      renderAdvertisementsFromData(ads);
+      setupCarousel();
+    }
+  } catch (err) {
+    console.warn('Page ads load skipped:', err);
+  }
 }
 
 function renderOurClientsFromAds(ads) {
@@ -1062,6 +1127,7 @@ async function initCategoryPage() {
   document.getElementById('breadcrumbCategoryText')?.textContent && (document.getElementById('breadcrumbCategoryText').textContent = meta.name);
 
   categoryOffset = 0;
+  await loadAndRenderPageAds();
   await loadCategoryArticles(slug, false);
 
   // Load More button
@@ -1253,6 +1319,7 @@ async function initSearchPage() {
 
   if (mainInput && query) mainInput.value = query;
   if (queryTextEl) queryTextEl.textContent = `"${query || '...'}"`;
+  loadAndRenderPageAds();
 
   // Wire submit
   function doSearch() {

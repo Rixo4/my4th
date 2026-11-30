@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    HisarKiAwaaz (हिसार की आवाज़) — Stylesheet
    Hybrid Header Synthesis: Indian Express Editorial Masthead + Aaj Tak Broadcast Bar
    ========================================================================== */
@@ -1712,7 +1712,85 @@ body.highlight-ads-active .sidebar-ad-card {
 }
 
 /* Responsive */
+/* ==========================================================================
+   ARTICLE EDITORIAL LAYOUT & COMPACT RIGHT-SIDE AD BOXES
+   ========================================================================== */
+.article-editorial-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  gap: 32px;
+  margin: 20px auto 50px;
+  align-items: start;
+}
+
+.article-main-col {
+  min-width: 0;
+}
+
+.sidebar-compact-ads-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sidebar-compact-ad-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 6px;
+  text-decoration: none;
+  transition: var(--transition);
+  overflow: hidden;
+}
+
+.sidebar-compact-ad-box:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+
+.sidebar-compact-ad-tag {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 8px;
+  font-weight: 700;
+  color: #64748b;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e5e7eb;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+
+.sidebar-compact-ad-box img {
+  width: 100%;
+  height: 78px;
+  object-fit: contain;
+  display: block;
+  background: #ffffff;
+  margin-bottom: 4px;
+}
+
+.sidebar-compact-ad-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
 @media (max-width: 1024px) {
+  .article-editorial-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
   .hero-editorial-split {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -2162,8 +2240,14 @@ body.highlight-ads-active .sidebar-ad-card {
 
 .mandi-cards-carousel {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .mandi-cards-carousel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .mandi-rate-card {

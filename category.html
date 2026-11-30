@@ -333,6 +333,11 @@
     </div>
   </section>
 
+  <!-- TOP LEADERBOARD AD SLOT -->
+  <div class="container custom-ad-slot-container" id="adSlotTopLeaderboard" style="display:none;">
+    <a href="#" class="ad-banner-link" target="_blank" rel="noopener"></a>
+  </div>
+
   <!-- MAIN CATEGORY CONTENT -->
   <main class="container">
 
@@ -386,6 +391,30 @@
 
       <!-- Category Sidebar -->
       <aside class="sidebar-column">
+
+        <!-- SIDEBAR CUSTOM AD CAROUSEL -->
+        <div class="sidebar-ad-card" id="adSlotSidebarCarousel" style="display:none;">
+          <div class="sidebar-ad-carousel-top">
+            <span class="ad-slot-label">प्रायोजित विज्ञापन · SPONSORED</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button class="carousel-nav-btn" id="sidebarCarouselPrev" title="Previous Ad">❮</button>
+              <span class="carousel-counter" id="sidebarCarouselCounter">-</span>
+              <button class="carousel-nav-btn" id="sidebarCarouselNext" title="Next Ad">❯</button>
+            </div>
+          </div>
+          <a href="#" id="sidebarAdBannerLink" class="sidebar-ad-banner-link" target="_blank" rel="noopener"></a>
+          <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; color: var(--text-muted);" id="sidebarCarouselBottomLabel"></span>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR COMPACT AD BOXES -->
+        <div class="sidebar-widget-card" id="adSlotRightCompactBoxes" style="display:none;">
+          <div class="sidebar-ad-carousel-top" style="margin-bottom: 10px;">
+            <span class="ad-slot-label">प्रायोजित विज्ञापन · FEATURED SPONSORS</span>
+          </div>
+          <div class="sidebar-compact-ads-grid" id="rightCompactAdsGrid"></div>
+        </div>
 
         <!-- Mandi Bhav Quick Card -->
         <div class="sidebar-ad-card" style="padding: 18px; border-top: 4px solid #f59e0b;">

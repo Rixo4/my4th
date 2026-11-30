@@ -449,8 +449,14 @@
     <div class="reading-progress-bar" id="readingProgressBar"></div>
   </div>
 
-  <main class="article-page-container">
-    <div id="articleLoadingState" style="padding: 20px 0;">
+  <!-- TOP LEADERBOARD AD SLOT -->
+  <div class="container custom-ad-slot-container" id="adSlotTopLeaderboard" style="display:none;">
+    <a href="#" class="ad-banner-link" target="_blank" rel="noopener"></a>
+  </div>
+
+  <main class="container article-editorial-layout">
+    <div class="article-main-col">
+      <div id="articleLoadingState" style="padding: 20px 0;">
       <div class="skeleton-card" style="padding: 24px; border: none; box-shadow: none;">
         <div class="skeleton-shimmer skeleton-line tag" style="margin-bottom: 16px;"></div>
         <div class="skeleton-shimmer skeleton-line title" style="height: 28px; margin-bottom: 8px;"></div>
@@ -508,18 +514,18 @@
         <span style="font-size: 11px; color: var(--text-light);">HD Media</span>
       </div>
 
-      <!-- In-Article Native Sponsor Unit -->
-      <div class="in-article-sponsor-box" id="inArticleAdBox" style="display:none;">
-          <span class="ad-badge-tiny">SPONSORED</span>
-          <h4 style="font-size: 15px; font-weight: 800; margin-top: 2px;" id="inArticleSponsorTitle"></h4>
-          <p style="font-size: 11px; opacity: 0.9;" id="inArticleSponsorSub"></p>
-          <a href="#" id="inArticleCtaBtn" class="ad-cta-pill-white" style="display: inline-block; margin-top: 8px;">विस्तार से जानें ↗</a>
-        </div>
-        <a href="#" class="ad-cta-pill-white" id="inArticleCtaBtn">परामर्श लें ↗</a>
+      <!-- In-Article Ad Slot (Between Featured Image and Article Body) -->
+      <div class="custom-ad-slot-container" id="adSlotBetweenHeroAndGrid" style="display:none;">
+        <a href="#" class="ad-banner-link" target="_blank" rel="noopener"></a>
       </div>
 
       <!-- Full Article Body -->
       <div class="article-body-content" id="articleBodyHtml"></div>
+
+      <!-- Post-Article Ad Slot -->
+      <div class="custom-ad-slot-container" id="adSlotBetweenNewsRows" style="display:none;">
+        <a href="#" class="ad-banner-link" target="_blank" rel="noopener"></a>
+      </div>
 
       <!-- Related Stories -->
       <section class="related-stories-section">
@@ -529,6 +535,32 @@
         </div>
       </section>
     </article>
+    </div>
+
+    <!-- ARTICLE RIGHT SIDEBAR: Sponsored Ads + Compact Ad Boxes -->
+    <aside class="sidebar-column">
+      <div class="sidebar-ad-card" id="adSlotSidebarCarousel" style="display:none;">
+        <div class="sidebar-ad-carousel-top">
+          <span class="ad-slot-label">प्रायोजित विज्ञापन · SPONSORED</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="carousel-nav-btn" id="sidebarCarouselPrev" title="Previous Ad">❮</button>
+            <span class="carousel-counter" id="sidebarCarouselCounter">-</span>
+            <button class="carousel-nav-btn" id="sidebarCarouselNext" title="Next Ad">❯</button>
+          </div>
+        </div>
+        <a href="#" id="sidebarAdBannerLink" class="sidebar-ad-banner-link" target="_blank" rel="noopener"></a>
+        <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 11px; color: var(--text-muted);" id="sidebarCarouselBottomLabel"></span>
+        </div>
+      </div>
+
+      <div class="sidebar-widget-card" id="adSlotRightCompactBoxes" style="display:none;">
+        <div class="sidebar-ad-carousel-top" style="margin-bottom: 10px;">
+          <span class="ad-slot-label">प्रायोजित विज्ञापन · FEATURED SPONSORS</span>
+        </div>
+        <div class="sidebar-compact-ads-grid" id="rightCompactAdsGrid"></div>
+      </div>
+    </aside>
   </main>
 
   <!-- Floating Mobile WhatsApp Share Bar -->
@@ -619,13 +651,15 @@
 
     async function loadInArticleAd() {
       if (window.HisarKiAwaaz?.isSupabaseConfigured()) {
-        const ads = await window.HisarKiAwaaz.getActiveAdvertisements();
-        const inArticleAd = ads?.find(a => a.placement === 'in_article' || a.placement === 'top_leaderboard');
-        if (inArticleAd) {
-          document.getElementById('inArticleSponsorTitle').textContent = inArticleAd.sponsor_title || inArticleAd.name;
-          document.getElementById('inArticleSponsorSub').textContent = inArticleAd.sponsor_subtitle || '';
-          document.getElementById('inArticleCtaBtn').href = inArticleAd.destination_url || '#';
-          document.getElementById('inArticleCtaBtn').textContent = inArticleAd.cta_text || 'क्लिक करें ↗';
+        try {
+          const ads = await window.HisarKiAwaaz.getActiveAdvertisements();
+          if (ads && ads.length > 0 && typeof renderAdvertisementsFromData === 'function') {
+            appState.activeAds = ads;
+            renderAdvertisementsFromData(ads);
+            if (typeof setupCarousel === 'function') setupCarousel();
+          }
+        } catch (err) {
+          console.warn('Article ads load skipped:', err);
         }
       }
     }
