@@ -823,54 +823,80 @@ function renderTrendingPillsFromArticles(articles) {
   `).join('');
 }
 
-// Render Ads from Database — SIDEBAR-FIRST PRIORITY: fill right sidebar empty space first, then overflow to top/infeed/bottom slots
-function renderAdvertisementsFromData(ads) {
-  const allAds = ads || [];
-  const sidebarCarouselAds = allAds.filter(a => a.placement === 'sidebar_carousel');
-  const otherAds = allAds.filter(a => a.placement !== 'sidebar_carousel');
+function measureAdRatio(ad) {
+  return new Promise(resolve => {
+    if (!ad.image_url) return resolve(1.5);
+    const img = new Image();
+    let settled = false;
+    const done = (r) => { if (!settled) { settled = true; resolve(r); } };
+    img.onload = () => done(img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1.5);
+    img.onerror = () => done(1.5);
+    setTimeout(() => done(1.5), 900);
+    img.src = ad.image_url;
+  });
+}
 
-  if (sidebarCarouselAds.length > 0) {
-    appState.sidebarCarouselAds = sidebarCarouselAds;
+// Render Ads from Database — DIMENSION-AWARE + SIDEBAR-FIRST PRIORITY
+async function renderAdvertisementsFromData(ads) {
+  const allAds = ads || [];
+  if (allAds.length === 0) return;
+
+  // Measure natural aspect ratios in parallel so each ad goes to its optimal slot
+  const ratios = await Promise.all(allAds.map(measureAdRatio));
+  const enriched = allAds.map((ad, i) => ({ ...ad, _ratio: ratios[i] }));
+
+  const carouselAds = [];
+  const ultraWideAds = [];
+  const sidebarAndInfeedAds = [];
+
+  enriched.forEach(ad => {
+    if (ad.placement === 'sidebar_carousel' || ad._ratio < 0.85) {
+      // Portrait / tall ads fit best in the Sidebar Carousel
+      carouselAds.push(ad);
+    } else if (ad._ratio >= 4.2 && document.getElementById('adSlotTopLeaderboard')) {
+      // Ultra-wide 8:1 strips (like Lovely Salon) belong in Top Leaderboard
+      ultraWideAds.push(ad);
+    } else {
+      sidebarAndInfeedAds.push(ad);
+    }
+  });
+
+  if (carouselAds.length > 0) {
+    appState.sidebarCarouselAds = carouselAds;
+    if (typeof setupCarousel === 'function') setupCarousel();
   }
 
-  // Priority 1: Fill Right Sidebar Compact Boxes first (up to 4 ads in a clean 2x2 grid)
+  // Show up to 2 ultra-wide strips in Top Leaderboard; any extras go to sidebar full-width
+  if (document.getElementById('adSlotTopLeaderboard')) {
+    applyLiveAdsToSlot('adSlotTopLeaderboard', ultraWideAds.slice(0, 2), 'leaderboard');
+    if (ultraWideAds.length > 2) sidebarAndInfeedAds.unshift(...ultraWideAds.slice(2));
+  }
+
+  // Sort sidebar ads so 2-column square/16:9 ads pair together and wide 3:1 ads span full width cleanly
+  const squareAds = sidebarAndInfeedAds.filter(a => a._ratio < 2.2);
+  const wideAds = sidebarAndInfeedAds.filter(a => a._ratio >= 2.2);
+  const orderedForSidebar = [...squareAds, ...wideAds];
+
   const hasRightSidebar = Boolean(document.getElementById('adSlotRightCompactBoxes'));
-  const SIDEBAR_BOX_CAPACITY = 4;
-  const sidebarBoxAds = hasRightSidebar ? otherAds.slice(0, SIDEBAR_BOX_CAPACITY) : [];
-  const overflowAds = hasRightSidebar ? otherAds.slice(SIDEBAR_BOX_CAPACITY) : otherAds;
+  const SIDEBAR_CAPACITY = 5;
+  const sidebarBoxAds = hasRightSidebar ? orderedForSidebar.slice(0, SIDEBAR_CAPACITY) : [];
+  const overflowAds = hasRightSidebar ? orderedForSidebar.slice(SIDEBAR_CAPACITY) : orderedForSidebar;
 
   renderRightCompactAdBoxes(sidebarBoxAds);
 
-  // Priority 2: Only use Top / In-Feed / Bottom slots when overflow ads exist beyond the sidebar
-  const topOverflow = overflowAds.filter(a => a.placement === 'top_leaderboard');
-  const heroOverflow = overflowAds.filter(a => a.placement === 'infeed_between_hero');
-  const rowsOverflow = overflowAds.filter(a => a.placement !== 'top_leaderboard' && a.placement !== 'infeed_between_hero');
-
-  // If overflow ads don't match specific slot IDs on this page, distribute across available slots
-  const remainingPool = [];
-  if (document.getElementById('adSlotTopLeaderboard')) {
-    applyLiveAdsToSlot('adSlotTopLeaderboard', topOverflow.slice(0, 2), 'leaderboard');
-    remainingPool.push(...topOverflow.slice(2));
-  } else {
-    remainingPool.push(...topOverflow);
-  }
-
+  // Overflow beyond sidebar capacity routes to In-Feed Between Hero & Bottom Rows
   if (document.getElementById('adSlotBetweenHeroAndGrid')) {
-    applyLiveAdsToSlot('adSlotBetweenHeroAndGrid', heroOverflow.slice(0, 2), 'infeed');
-    remainingPool.push(...heroOverflow.slice(2));
-  } else {
-    remainingPool.push(...heroOverflow);
-  }
-
-  const bottomList = [...rowsOverflow, ...remainingPool];
-  if (document.getElementById('adSlotBetweenNewsRows')) {
-    applyLiveAdsToSlot('adSlotBetweenNewsRows', bottomList.slice(0, 2), 'infeed');
-    // If still more than 2 bottom overflow ads, append them to right sidebar boxes so none are ever dropped
-    if (bottomList.length > 2) {
-      renderRightCompactAdBoxes([...sidebarBoxAds, ...bottomList.slice(2)]);
+    applyLiveAdsToSlot('adSlotBetweenHeroAndGrid', overflowAds.slice(0, 2), 'infeed');
+    const bottomAds = overflowAds.slice(2);
+    applyLiveAdsToSlot('adSlotBetweenNewsRows', bottomAds.slice(0, 2), 'infeed');
+    if (bottomAds.length > 2) {
+      renderRightCompactAdBoxes([...sidebarBoxAds, ...bottomAds.slice(2)]);
     }
-  } else if (bottomList.length > 0) {
-    renderRightCompactAdBoxes([...sidebarBoxAds, ...bottomList]);
+  } else {
+    applyLiveAdsToSlot('adSlotBetweenNewsRows', overflowAds.slice(0, 2), 'infeed');
+    if (overflowAds.length > 2) {
+      renderRightCompactAdBoxes([...sidebarBoxAds, ...overflowAds.slice(2)]);
+    }
   }
 
   renderOurClientsFromAds([]);
@@ -888,11 +914,16 @@ function renderRightCompactAdBoxes(ads) {
 
   grid.innerHTML = ads.map(ad => {
     const label = ad.sponsor_title || ad.name || 'Sponsored';
+    const isWide = (ad._ratio || 1.5) >= 2.2;
     return `
-      <a href="${ad.destination_url || '#'}" class="sidebar-compact-ad-box" target="_blank" rel="noopener noreferrer" title="${label}">
-        <span class="sidebar-compact-ad-tag">AD</span>
-        ${ad.image_url ? `<img src="${ad.image_url}" alt="${label}" loading="lazy">` : ''}
-        <div class="sidebar-compact-ad-name">${ad.name || label}</div>
+      <a href="${ad.destination_url || '#'}" class="sidebar-compact-ad-box ${isWide ? 'ad-span-full' : ''}" target="_blank" rel="noopener noreferrer" title="${label}">
+        <div class="sidebar-compact-ad-media">
+          ${ad.image_url ? `<img src="${ad.image_url}" alt="${label}" loading="lazy">` : ''}
+        </div>
+        <div class="sidebar-compact-ad-footer">
+          <span class="ad-slot-inline-tag notranslate">AD</span>
+          <span class="sidebar-compact-ad-name">${ad.name || label}</span>
+        </div>
       </a>
     `;
   }).join('');
