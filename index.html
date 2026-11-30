@@ -299,38 +299,42 @@
     </section>
 
     <!-- ====================================================================
-         MAIN EDITORIAL CONTENT STREAM + SIDEBAR
+         HERO EDITORIAL SPLIT (Reference Pic 2: Large Lead + Side Story Stack)
+         ==================================================================== -->
+    <section class="hero-editorial-split" id="heroEditorialSection">
+      <div id="spotlightContainer"></div>
+      <div class="hero-side-stories" id="heroSideStories"></div>
+    </section>
+
+    <!-- ==================================================================
+         CUSTOM AD SLOT #2: Between Hero Split and Main News Feed
+         Populated dynamically from admin advertisements
+         ================================================================== -->
+    <div class="custom-ad-slot-container" id="adSlotBetweenHeroAndGrid" style="display:none;">
+      <a href="#" class="ad-banner-link" target="_blank" rel="noopener"></a>
+    </div>
+
+    <!-- ====================================================================
+         MAIN EDITORIAL CONTENT STREAM + SIDEBAR (Reference Pic 3)
          ==================================================================== -->
     <div class="main-content-layout">
 
       <!-- LEFT STREAM (News Cards + In-Between Custom Ads) -->
       <section class="news-stream-column">
 
-        <!-- 1. SPOTLIGHT HERO (Populated dynamically from database) -->
-        <div id="spotlightContainer"></div>
-
-        <!-- ==================================================================
-             CUSTOM AD SLOT #2: Between Spotlight and News Grid
-             Populated dynamically from admin advertisements
-             ================================================================== -->
-        <div class="custom-ad-slot-container" id="adSlotBetweenHeroAndGrid" style="display:none;">
-          <a href="#" class="ad-banner-link" target="_blank" rel="noopener"></a>
-        </div>
-
-        <!-- 2. REGIONAL 2-COLUMN NEWS GRID (Populated dynamically from database) -->
+        <!-- 2. REGIONAL EDITORIAL NEWS GRID (Populated dynamically from database) -->
         <div class="regional-news-grid" id="hisarNewsGrid"></div>
 
         <!-- ==================================================================
              CUSTOM AD SLOT #4: In-Between News Rows Separator Banner
              ================================================================== -->
-                <!-- CUSTOM AD SLOT #4: In-Between News Rows - populated from admin -->
         <div class="custom-ad-slot-container" id="adSlotBetweenNewsRows" style="display:none;">
           <a href="#" class="ad-banner-link" target="_blank" rel="noopener"></a>
         </div>
 
       </section>
 
-      <!-- RIGHT SIDEBAR: Custom Ads, Carousel, Our Clients, WhatsApp -->
+      <!-- RIGHT SIDEBAR: Sponsored Ads, Categories, Popular Posts, Our Clients -->
       <aside class="sidebar-column">
 
         <!-- SIDEBAR CUSTOM AD CAROUSEL -->
@@ -348,10 +352,30 @@
             <!-- Dynamic Content populated by app.js -->
           </a>
 
-          <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 10px; color: var(--text-light);" id="sidebarCarouselBottomLabel"></span>
-            
+          <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; color: var(--text-muted);" id="sidebarCarouselBottomLabel"></span>
           </div>
+        </div>
+
+        <!-- CATEGORIES WIDGET (Reference Pic 3) -->
+        <div class="sidebar-widget-card" id="sidebarCategoriesBox">
+          <h3 class="sidebar-widget-title">Categories · श्रेणियाँ</h3>
+          <div class="sidebar-categories-pills" id="sidebarCategoriesPills">
+            <a href="category.html?slug=hisar-special" class="sidebar-cat-pill">हिसार विशेष</a>
+            <a href="category.html?slug=haryana" class="sidebar-cat-pill">हरियाणा राज्य</a>
+            <a href="category.html?slug=crime" class="sidebar-cat-pill">क्राइम व जांच</a>
+            <a href="category.html?slug=mandi-rates" class="sidebar-cat-pill">मंडी भाव</a>
+            <a href="category.html?slug=education" class="sidebar-cat-pill">शिक्षा व करियर</a>
+            <a href="category.html?slug=business" class="sidebar-cat-pill">कारोबार व बाजार</a>
+            <a href="category.html?slug=sports" class="sidebar-cat-pill">खेलकूद</a>
+            <a href="category.html?slug=lifestyle" class="sidebar-cat-pill">लाइफस्टाइल</a>
+          </div>
+        </div>
+
+        <!-- POPULAR POSTS WIDGET (Reference Pic 3) -->
+        <div class="sidebar-widget-card" id="sidebarPopularPosts">
+          <h3 class="sidebar-widget-title">Popular Post · लोकप्रिय खबरें</h3>
+          <div class="sidebar-popular-list" id="sidebarPopularList"></div>
         </div>
 
         <!-- "OUR CLIENTS / हमारे स्थानीय प्रायोजक" -->

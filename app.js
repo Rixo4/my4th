@@ -628,7 +628,7 @@ async function initHomePage() {
   setupCarousel();
 }
 
-// Render Spotlight Hero from Database
+// Render Spotlight Hero + Side Story Stack (Reference Pic 2)
 function renderSpotlightFromData(articles) {
   const container = document.getElementById('spotlightContainer');
   if (!container) return;
@@ -641,6 +641,8 @@ function renderSpotlightFromData(articles) {
 
   const categoryName = spotlight.category_name || spotlight.categories?.name || 'हिसार विशेष';
   const imgUrl = spotlight.featured_image || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';
+  const authorName = spotlight.author_name || 'HisarKiAwaaz Bureau';
+  const timeText = formatTimeAgo(spotlight.published_at || spotlight.created_at);
 
   container.innerHTML = `
     <article class="spotlight-news-card" onclick="window.location.href='article.html?slug=${spotlight.slug}'" style="cursor: pointer;">
@@ -651,28 +653,84 @@ function renderSpotlightFromData(articles) {
              loading="eager"
              decoding="async"
              onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1200';">
-        <div class="spotlight-overlay"></div>
-        <span class="spotlight-kicker-tag">${categoryName}</span>
       </div>
       <div class="spotlight-body">
+        <div class="editorial-meta-row">
+          <span class="editorial-author">${authorName}</span>
+          <span class="editorial-dot">·</span>
+          <span class="editorial-cat">${categoryName}</span>
+          <span class="editorial-time">${timeText}</span>
+        </div>
         <h2 class="spotlight-headline">${spotlight.title}</h2>
         <p class="spotlight-excerpt">${spotlight.excerpt || ''}</p>
-        <div class="spotlight-meta-footer">
-          <span>${spotlight.author_name || 'HisarKiAwaaz Bureau'}</span>
-          <span>🕒 ${formatTimeAgo(spotlight.published_at || spotlight.created_at)}</span>
-        </div>
+        <span class="editorial-read-more-link">पूरी खबर पढ़ें →</span>
       </div>
     </article>
   `;
+
+  // Populate Right Side Story Stack (next 3 stories) if container exists
+  const sideContainer = document.getElementById('heroSideStories');
+  if (sideContainer) {
+    const sideStories = articles.filter(a => a.id !== spotlight.id).slice(0, 3);
+    if (sideStories.length === 0) {
+      sideContainer.style.display = 'none';
+    } else {
+      sideContainer.style.display = '';
+      sideContainer.innerHTML = sideStories.map(art => {
+        const cat = art.category_name || art.categories?.name || 'हिसार विशेष';
+        const thumb = art.featured_image || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=600';
+        return `
+          <article class="hero-side-story" onclick="window.location.href='article.html?slug=${art.slug}'">
+            <div class="hero-side-thumb">
+              <img src="${thumb}" alt="${art.title}" loading="eager" decoding="async"
+                   onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=600';">
+            </div>
+            <div class="hero-side-info">
+              <h3 class="hero-side-title">${art.title}</h3>
+              <div class="hero-side-meta">
+                <span>${art.author_name || 'HisarKiAwaaz'}</span>
+                <span>·</span>
+                <span>${cat}</span>
+                <span class="hero-side-time">${formatTimeAgo(art.published_at || art.created_at)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+  }
 }
 
-// Render 2-Column News Grid from Database
+// Render 2-Column Editorial News Grid + Sidebar Popular Posts (Reference Pic 3)
 function renderNewsGridFromData(articles) {
   const grid = document.getElementById('hisarNewsGrid');
   if (!grid) return;
 
   const hero = articles.find(a => a.is_featured) || articles[0];
-  const list = articles.filter(a => a.id !== hero?.id);
+  const hasSideStack = Boolean(document.getElementById('heroSideStories'));
+  const nonHero = articles.filter(a => a.id !== hero?.id);
+  // Skip the 3 side-stack stories if there are more articles below; otherwise show all non-hero
+  const list = (hasSideStack && nonHero.length > 3) ? nonHero.slice(3) : nonHero;
+
+  // Populate Sidebar Popular Posts widget (Reference Pic 3)
+  const popularList = document.getElementById('sidebarPopularList');
+  if (popularList) {
+    const popularItems = articles.slice(0, 4);
+    popularList.innerHTML = popularItems.map(art => {
+      const thumb = art.featured_image || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=400';
+      const snippet = (art.excerpt || '').slice(0, 75) + ((art.excerpt || '').length > 75 ? '...' : '');
+      return `
+        <a href="article.html?slug=${art.slug}" class="sidebar-popular-item">
+          <img src="${thumb}" alt="${art.title}" class="sidebar-popular-thumb" loading="lazy"
+               onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=400';">
+          <div class="sidebar-popular-text">
+            <h4 class="sidebar-popular-title">${art.title}</h4>
+            ${snippet ? `<p class="sidebar-popular-snippet">${snippet}</p>` : ''}
+          </div>
+        </a>
+      `;
+    }).join('');
+  }
 
   if (list.length === 0) {
     grid.innerHTML = '';
@@ -680,21 +738,20 @@ function renderNewsGridFromData(articles) {
   }
 
   // Native in-feed ad slot if available
-  const infeedAd = appState.activeAds?.find(a => a.placement === 'infeed_card');
-  const infeedAdCardHtml = infeedAd ? `
+  const infeedAds = (appState.activeAds || []).filter(a => a.placement === 'infeed_card');
+  const infeedAdCardHtml = infeedAds.map(infeedAd => `
     <div class="infeed-card-ad" id="adSlotInfeedCard">
-      <div class="ad-slot-header" style="margin-bottom: 8px;">
-        <span class="ad-slot-label" style="color: var(--gold-accent);">⭐ प्रायोजित कार्ड · SPONSORED</span>
-      </div>
+      <div class="ad-slot-micro-badge">⭐ प्रायोजित · SPONSORED</div>
       <a href="${infeedAd.destination_url || '#'}" class="ad-banner-link" target="_blank" rel="noopener">
-        <div class="ad-visual-card" style="padding: 14px; min-height: 140px; background: #fff; border: 1px solid var(--border-color); border-radius: 8px;">
-          <h4 class="ad-visual-title" style="font-size: 15px;">${infeedAd.name}</h4>
-          <p class="ad-visual-subtitle">${infeedAd.sponsor_title || ''}</p>
-          <span class="ad-cta-pill-white" style="margin-top: 8px; display: inline-block;">${infeedAd.cta_text || 'क्लिक करें ↗'}</span>
+        ${infeedAd.image_url ? `<img src="${infeedAd.image_url}" alt="${infeedAd.name}" class="ad-slot-img ad-slot-img--infeed" loading="lazy">` : ''}
+        <div class="ad-visual-card" style="padding: 12px 14px; background: #fff;">
+          <h4 class="ad-visual-title" style="font-size: 14px; margin-bottom: 4px;">${infeedAd.name}</h4>
+          ${infeedAd.sponsor_title ? `<p class="ad-visual-subtitle" style="font-size: 12px; color: #64748b; margin-bottom: 8px;">${infeedAd.sponsor_title}</p>` : ''}
+          <span class="editorial-read-pill">${infeedAd.cta_text || 'क्लिक करें ↗'}</span>
         </div>
       </a>
     </div>
-  ` : '';
+  `).join('');
 
   grid.innerHTML = list.map((art, idx) => `
     <article class="regional-news-card" onclick="window.location.href='article.html?slug=${art.slug}'" style="cursor:pointer;">
@@ -704,14 +761,16 @@ function renderNewsGridFromData(articles) {
              loading="lazy"
              decoding="async"
              onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=600';">
-        <span class="card-live-pill">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
       </div>
       <div class="regional-card-content">
-        <span class="regional-category-tag">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
+        <div class="regional-card-date-row">
+          <span>📅 ${formatDate(art.published_at || art.created_at)}</span>
+          <span class="regional-category-tag">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
+        </div>
         <h3 class="regional-card-title">${art.title}</h3>
+        ${art.excerpt ? `<p class="regional-card-excerpt">${art.excerpt}</p>` : ''}
         <div class="regional-card-meta">
-          <span>${formatDate(art.published_at || art.created_at)}</span>
-          <span style="color:var(--brand-red);font-weight:700;">पूरी खबर ↗</span>
+          <span class="editorial-read-pill">पूरी खबर ↗</span>
         </div>
       </div>
     </article>
@@ -756,35 +815,31 @@ function renderTrendingPillsFromArticles(articles) {
   `).join('');
 }
 
-// Render Ads from Database
+// Render Ads from Database — groups by placement so ALL active ads display cleanly
 function renderAdvertisementsFromData(ads) {
-  const sidebarAds = [];
-  const ourClientAds = [];
+  const grouped = {
+    top_leaderboard: [],
+    infeed_between_hero: [],
+    infeed_between_rows: [],
+    sidebar_carousel: [],
+    our_clients: []
+  };
 
   ads.forEach(ad => {
-    const map = {
-      top_leaderboard: 'adSlotTopLeaderboard',
-      infeed_between_hero: 'adSlotBetweenHeroAndGrid',
-      infeed_card: 'adSlotInfeedCard',
-      infeed_between_rows: 'adSlotBetweenNewsRows',
-    };
-    if (ad.placement === 'sidebar_carousel') {
-      sidebarAds.push(ad);
-    } else if (ad.placement === 'our_clients') {
-      ourClientAds.push(ad);
-    } else {
-      const containerId = map[ad.placement];
-      if (containerId) applyLiveAdToSlot(containerId, ad);
+    if (grouped[ad.placement]) {
+      grouped[ad.placement].push(ad);
     }
   });
 
-  // Rebuild sidebar carousel from DB ads only
-  if (sidebarAds.length > 0) {
-    appState.sidebarCarouselAds = sidebarAds;
+  applyLiveAdsToSlot('adSlotTopLeaderboard', grouped.top_leaderboard, 'leaderboard');
+  applyLiveAdsToSlot('adSlotBetweenHeroAndGrid', grouped.infeed_between_hero, 'infeed');
+  applyLiveAdsToSlot('adSlotBetweenNewsRows', grouped.infeed_between_rows, 'infeed');
+
+  if (grouped.sidebar_carousel.length > 0) {
+    appState.sidebarCarouselAds = grouped.sidebar_carousel;
   }
 
-  // Render "Our Clients" panel from DB
-  renderOurClientsFromAds(ourClientAds);
+  renderOurClientsFromAds(grouped.our_clients);
 }
 
 function renderOurClientsFromAds(ads) {
@@ -801,7 +856,7 @@ function renderOurClientsFromAds(ads) {
         <a href="${ad.destination_url || '#'}" class="client-ad-link" target="_blank" rel="noopener"
            style="display:block; padding: 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; text-decoration: none;">
           ${ad.image_url
-        ? `<img src="${ad.image_url}" alt="${ad.name}" style="width:100%;height:60px;object-fit:cover;border-radius:6px;margin-bottom:6px;">`
+        ? `<img src="${ad.image_url}" alt="${ad.name}" style="width:100%;height:60px;object-fit:contain;border-radius:6px;margin-bottom:6px;background:#fff;">`
         : ''}
           <div style="font-size: 12px; font-weight: 800; color: var(--text-dark);">${ad.name}</div>
           ${ad.sponsor_title ? `<div style="font-size: 11px; color: #64748b;">${ad.sponsor_title}</div>` : ''}
@@ -812,46 +867,46 @@ function renderOurClientsFromAds(ads) {
   panel.style.display = 'block';
 }
 
-function applyLiveAdToSlot(slotId, ad) {
+function applyLiveAdsToSlot(slotId, adsInSlot, variant) {
   const container = document.getElementById(slotId);
   if (!container) return;
 
-  // Update label header if it exists in HTML
-  const header = container.querySelector('.ad-slot-header');
-  if (header) {
-    header.innerHTML = `
-      <span class="ad-slot-label">विज्ञापन · ADVERTISEMENT</span>
-      ${ad.sponsor_title || ad.name ? `<span class="ad-sponsor-pill">${ad.sponsor_title || ad.name}</span>` : ''}
-    `;
+  if (!adsInSlot || adsInSlot.length === 0) {
+    container.style.display = 'none';
+    return;
   }
 
-  const linkEl = container.querySelector('.ad-banner-link') || container.querySelector('a');
-  if (!linkEl) return;
+  const isMulti = adsInSlot.length > 1;
+  const imgClass = variant === 'leaderboard'
+    ? (isMulti ? 'ad-slot-img ad-slot-img--leaderboard-multi' : 'ad-slot-img ad-slot-img--leaderboard')
+    : (isMulti ? 'ad-slot-img ad-slot-img--infeed-multi' : 'ad-slot-img ad-slot-img--infeed');
 
-  if (ad.destination_url) {
-    linkEl.href = ad.destination_url;
-    linkEl.target = '_blank';
-    linkEl.rel = 'noopener noreferrer';
-  }
-
-  if (ad.image_url) {
-    // Build the ad label bar on top
+  const cardsHtml = adsInSlot.map(ad => {
     const sponsorLabel = ad.sponsor_title || ad.name || '';
     const ctaText = (ad.cta_text && ad.cta_text.trim() && ad.cta_text !== 'क्लिक करें ↗') ? ad.cta_text : '';
+    const href = ad.destination_url || '#';
 
-    linkEl.innerHTML = `
-      <div style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#94a3b8;text-align:center;padding:3px 0;background:#f8fafc;border-bottom:1px solid #e2e8f0;">विज्ञापन · ADVERTISEMENT</div>
-      <img src="${ad.image_url}" alt="${sponsorLabel}" loading="lazy"
-        style="width:100%;height:auto;max-height:none;object-fit:contain;display:block;background:#ffffff;">
-      ${(sponsorLabel || ctaText) ? `
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#fff;border-top:1px solid #f1f5f9;">
-          <span style="font-size:11px;font-weight:700;color:#334155;">${sponsorLabel}</span>
-          ${ctaText ? `<span style="background:#c5162d;color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;">${ctaText}</span>` : ''}
-        </div>
-      ` : ''}
+    return `
+      <a href="${href}" class="ad-banner-link ad-slot-card" target="_blank" rel="noopener noreferrer">
+        <span class="ad-slot-micro-badge">विज्ञापन · AD</span>
+        ${ad.image_url ? `
+          <div class="ad-slot-media-wrap">
+            <img src="${ad.image_url}" alt="${sponsorLabel}" loading="lazy" class="${imgClass}">
+          </div>
+        ` : ''}
+        ${(sponsorLabel || ctaText) ? `
+          <div class="ad-slot-caption-bar">
+            <span class="ad-slot-caption-text">${sponsorLabel}</span>
+            ${ctaText ? `<span class="ad-slot-cta-btn">${ctaText}</span>` : ''}
+          </div>
+        ` : ''}
+      </a>
     `;
-  }
-  // Show the container now that it has a live ad
+  }).join('');
+
+  container.innerHTML = isMulti
+    ? `<div class="ad-slot-multi-grid">${cardsHtml}</div>`
+    : cardsHtml;
   container.style.display = '';
 }
 
