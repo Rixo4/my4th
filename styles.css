@@ -72,6 +72,20 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   max-width: 100%;
+  top: 0 !important;
+}
+
+/* Suppress Google Translate default top bar & floating tooltips */
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+body > .skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
 }
 
 a {

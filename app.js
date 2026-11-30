@@ -110,17 +110,144 @@ function setupLiveDateTime() {
 }
 
 // ============================================================================
-// 2. LANGUAGE SWITCHER
+// 2. LANGUAGE SWITCHER (Hindi <-> English Full-Page Translation)
 // ============================================================================
+const UI_TRANSLATIONS_EN = {
+  'होम': 'Home',
+  'हिसार विशेष': 'Hisar Special',
+  'हरियाणा': 'Haryana',
+  'क्राइम व जांच': 'Crime & Probe',
+  'मंडी भाव': 'Mandi Rates',
+  'शिक्षा-करियर': 'Education',
+  'कारोबार': 'Business',
+  'खेल': 'Sports',
+  'लाइफस्टाइल': 'Lifestyle',
+  'साहस की पत्रकारिता · शहर की नब्ज़, आपकी ताक़त': 'JOURNALISM OF COURAGE · THE PULSE OF THE CITY, YOUR STRENGTH',
+  'हिसार व हरियाणा कृषि अनाज मंडी दैनिक भाव (Daily Mandi Rates)': 'Hisar & Haryana Agricultural Mandi Daily Rates',
+  'सभी मंडियों के भाव देखें ↗': 'View All Mandi Rates ↗',
+  'Our Clients / हमारे प्रायोजक': 'Our Clients / Sponsors'
+};
+
+function setGoogTransCookie(lang) {
+  const val = lang === 'en' ? '/hi/en' : '/hi/hi';
+  document.cookie = `googtrans=${val}; path=/`;
+  if (location.hostname && location.hostname !== 'localhost') {
+    document.cookie = `googtrans=${val}; path=/; domain=.${location.hostname.replace(/^www\./, '')}`;
+  }
+}
+
+function initGoogleTranslateWidget() {
+  if (document.getElementById('google_translate_element')) return;
+  const holder = document.createElement('div');
+  holder.id = 'google_translate_element';
+  holder.style.display = 'none';
+  document.body.appendChild(holder);
+
+  window.googleTranslateElementInit = function () {
+    if (!window.google?.translate?.TranslateElement) return;
+    new window.google.translate.TranslateElement({
+      pageLanguage: 'hi',
+      includedLanguages: 'en,hi',
+      autoDisplay: false
+    }, 'google_translate_element');
+
+    // Apply saved English preference once widget initializes
+    if (appState.lang === 'en') {
+      setTimeout(() => triggerGoogleTranslate('en'), 350);
+    }
+  };
+
+  const script = document.createElement('script');
+  script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  script.async = true;
+  document.head.appendChild(script);
+}
+
+function triggerGoogleTranslate(targetLang) {
+  setGoogTransCookie(targetLang);
+  const combo = document.querySelector('.goog-te-combo');
+  if (combo) {
+    combo.value = targetLang === 'en' ? 'en' : '';
+    combo.dispatchEvent(new Event('change'));
+    return true;
+  }
+  return false;
+}
+
+function applyStaticUiTranslations(lang) {
+  // Translate search placeholders
+  const searchIn = document.getElementById('quickSearchInput');
+  if (searchIn) searchIn.placeholder = i18nLabels[lang]?.search_placeholder || i18nLabels.hi.search_placeholder;
+  const mobileIn = document.getElementById('mobileSearchInput');
+  if (mobileIn) mobileIn.placeholder = lang === 'en' ? 'Search news...' : 'समाचार खोजें...';
+
+  // Translate key static labels with lossless Hindi restore
+  const selectors = '.aajtak-nav-item, .express-tagline-motto, .mandi-title-badge span, .mandi-header-row a, .panel-title';
+  document.querySelectorAll(selectors).forEach(el => {
+    // Only touch leaf text elements or elements without child tags (except chevron spans)
+    if (el.children.length > 0 && !el.classList.contains('aajtak-nav-item')) return;
+    if (!el.dataset.hiText) {
+      el.dataset.hiText = el.textContent.trim();
+    }
+    const orig = el.dataset.hiText;
+    if (lang === 'en') {
+      // Handle nav items with trailing chevron
+      const cleanOrig = orig.replace(/\s*▾\s*$/, '').trim();
+      const translated = UI_TRANSLATIONS_EN[cleanOrig];
+      if (translated) {
+        if (el.querySelector('.chevron-down')) {
+          el.childNodes[0].nodeValue = translated + ' ';
+        } else {
+          el.textContent = translated;
+        }
+      }
+    } else {
+      if (el.querySelector('.chevron-down')) {
+        el.childNodes[0].nodeValue = orig.replace(/\s*▾\s*$/, '').trim() + ' ';
+      } else {
+        el.textContent = orig;
+      }
+    }
+  });
+}
+
 function setupLanguageSwitcher() {
   const btn = document.getElementById('langToggleBtn');
   if (!btn) return;
 
+  // Restore saved preference
+  try {
+    const saved = localStorage.getItem('hisarkiaawaj_lang');
+    if (saved === 'en' || saved === 'hi') {
+      appState.lang = saved;
+    }
+  } catch (_) { }
+
+  btn.textContent = appState.lang === 'hi' ? 'EN / हिंदी' : 'हिंदी / EN';
+  if (appState.lang === 'en') {
+    setGoogTransCookie('en');
+    applyStaticUiTranslations('en');
+  }
+
+  // Load Google Translate in background so full article headlines & body translate seamlessly
+  initGoogleTranslateWidget();
+
   btn.addEventListener('click', () => {
     appState.lang = appState.lang === 'hi' ? 'en' : 'hi';
+    try { localStorage.setItem('hisarkiaawaj_lang', appState.lang); } catch (_) { }
     btn.textContent = appState.lang === 'hi' ? 'EN / हिंदी' : 'हिंदी / EN';
+
+    applyStaticUiTranslations(appState.lang);
+    setupLiveDateTime();
+
+    const triggered = triggerGoogleTranslate(appState.lang);
     showNotification(appState.lang === 'hi' ? '🌐 भाषा: हिंदी' : '🌐 Language: English');
-    setupLiveDateTime(); // re-render date in new language
+
+    // If switching back to Hindi and Google Translate had already mutated DOM, reload cleanly if combo missing
+    if (appState.lang === 'hi' && !triggered) {
+      setGoogTransCookie('hi');
+      window.location.reload();
+    }
   });
 }
 
