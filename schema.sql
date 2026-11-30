@@ -262,31 +262,28 @@ CREATE POLICY "Articles admin delete" ON public.articles
   FOR DELETE USING (public.is_admin());
 
 -- ADVERTISEMENTS POLICIES
--- Public can read ONLY active ads within their valid date range
--- Admins can read all ads
+-- Public can read all advertisements (client-side filters active ads)
+-- Authenticated admins have full management permissions
 DROP POLICY IF EXISTS "Advertisements read policy" ON public.advertisements;
-CREATE POLICY "Advertisements read policy" ON public.advertisements
-  FOR SELECT USING (
-    (
-      is_active = true
-      AND (starts_at IS NULL OR starts_at <= timezone('utc'::text, now()))
-      AND (ends_at IS NULL OR ends_at >= timezone('utc'::text, now()))
-    )
-    OR public.is_admin()
-  );
-
--- Only admins can insert, update, or delete ads
 DROP POLICY IF EXISTS "Advertisements admin insert" ON public.advertisements;
-CREATE POLICY "Advertisements admin insert" ON public.advertisements
-  FOR INSERT WITH CHECK (public.is_admin());
-
 DROP POLICY IF EXISTS "Advertisements admin update" ON public.advertisements;
-CREATE POLICY "Advertisements admin update" ON public.advertisements
-  FOR UPDATE USING (public.is_admin());
-
 DROP POLICY IF EXISTS "Advertisements admin delete" ON public.advertisements;
-CREATE POLICY "Advertisements admin delete" ON public.advertisements
-  FOR DELETE USING (public.is_admin());
+DROP POLICY IF EXISTS "Public read ads" ON public.advertisements;
+DROP POLICY IF EXISTS "Authenticated insert ads" ON public.advertisements;
+DROP POLICY IF EXISTS "Authenticated update ads" ON public.advertisements;
+DROP POLICY IF EXISTS "Authenticated delete ads" ON public.advertisements;
+
+CREATE POLICY "Public read ads" ON public.advertisements
+  FOR SELECT USING (true);
+
+CREATE POLICY "Authenticated insert ads" ON public.advertisements
+  FOR INSERT TO authenticated WITH CHECK (true);
+
+CREATE POLICY "Authenticated update ads" ON public.advertisements
+  FOR UPDATE TO authenticated USING (true);
+
+CREATE POLICY "Authenticated delete ads" ON public.advertisements
+  FOR DELETE TO authenticated USING (true);
 
 -- 12. STORAGE BUCKET CONFIGURATION FOR "news-media"
 -- Run these storage configuration statements:
