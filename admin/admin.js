@@ -715,11 +715,16 @@ async function loadAdvertisementsTable() {
   };
 
   if (adminState.advertisements.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #94a3b8; padding: 24px;">No advertisements configured. Click "+ Add New Advertisement".</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 24px;">No advertisements configured. Click "+ Add New Advertisement".</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = adminState.advertisements.map(ad => `
+  const sortedAds = [...adminState.advertisements].sort((a, b) => (Number(b.order_index) || 0) - (Number(a.order_index) || 0));
+
+  tbody.innerHTML = sortedAds.map(ad => {
+    const prio = Number(ad.order_index) || 0;
+    const prioBg = prio >= 80 ? '#fef2f2; color:#dc2626; border-color:#fecaca' : (prio >= 40 ? '#fffbeb; color:#b45309; border-color:#fde68a' : '#f1f5f9; color:#475569; border-color:#e2e8f0');
+    return `
     <tr>
       <td>
         <img src="${ad.image_url}" style="width: 80px; height: 42px; object-fit: contain; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;" alt="banner">
@@ -732,6 +737,11 @@ async function loadAdvertisementsTable() {
       <td>
         <div style="font-weight: 700; font-size: 13px;">${ad.sponsor_title || ad.name}</div>
         <div style="font-size: 11px; color: #64748b;">${ad.destination_url || '#'}</div>
+      </td>
+      <td>
+        <span style="display:inline-block; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid; background:${prioBg};">
+          ★ ${prio}
+        </span>
       </td>
       <td>
         <span class="status-pill ${ad.is_active ? 'active' : 'inactive'}">
@@ -751,7 +761,8 @@ async function loadAdvertisementsTable() {
         </div>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function setupAdModal() {
@@ -845,6 +856,7 @@ function setupAdModal() {
     document.getElementById('adDestinationUrl').value = '';
     document.getElementById('adSponsorTitle').value = '';
     document.getElementById('adCtaText').value = 'परामर्श लें ↗';
+    document.getElementById('adPriority').value = 10;
     document.getElementById('adIsActive').checked = true;
     previewBox.style.display = 'none';
     document.getElementById('adModalTitle').textContent = 'Add Advertisement';
@@ -863,6 +875,7 @@ function setupAdModal() {
     document.getElementById('adDestinationUrl').value = ad.destination_url || '';
     document.getElementById('adSponsorTitle').value = ad.sponsor_title || '';
     document.getElementById('adCtaText').value = ad.cta_text || 'क्लिक करें ↗';
+    document.getElementById('adPriority').value = Number(ad.order_index) || 0;
     document.getElementById('adIsActive').checked = !!ad.is_active;
 
     if (ad.image_url) {
@@ -907,6 +920,7 @@ function setupAdModal() {
     const destination_url = document.getElementById('adDestinationUrl').value.trim() || '#';
     const sponsor_title = document.getElementById('adSponsorTitle').value.trim();
     const cta_text = document.getElementById('adCtaText').value.trim() || 'क्लिक करें ↗';
+    const order_index = parseInt(document.getElementById('adPriority').value, 10) || 0;
     const is_active = document.getElementById('adIsActive').checked;
 
     if (!image_url) {
@@ -922,6 +936,7 @@ function setupAdModal() {
       destination_url,
       sponsor_title,
       cta_text,
+      order_index,
       is_active
     };
 

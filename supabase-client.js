@@ -702,8 +702,10 @@ async function getActiveAdvertisements() {
       console.warn('getActiveAdvertisements error:', error);
       return [];
     }
-    // Handles both integer 1 and boolean true seamlessly
-    return (data || []).filter(a => a.is_active === true || a.is_active === 1 || a.is_active === '1');
+    // Handles both integer 1 and boolean true seamlessly, sorted by priority (order_index DESC)
+    return (data || [])
+      .filter(a => a.is_active === true || a.is_active === 1 || a.is_active === '1')
+      .sort((a, b) => (Number(b.order_index) || 0) - (Number(a.order_index) || 0));
   }
 
   const res = await fetch(API_BASE + '/api/ads');
@@ -750,7 +752,8 @@ async function saveAdvertisement(adData) {
       image_url: adData.image_url,
       destination_url: normalizeAdDestinationUrl(adData.destination_url),
       sponsor_title: adData.sponsor_title || null,
-      cta_text: adData.cta_text || 'क्लिक करें ↗'
+      cta_text: adData.cta_text || 'क्लिक करें ↗',
+      order_index: Number(adData.order_index) || 0
     };
 
     const isActive = (adData.is_active === true || adData.is_active === 1 || adData.is_active === '1');

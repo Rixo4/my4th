@@ -1749,6 +1749,10 @@ body.highlight-ads-active .sidebar-ad-card {
 /* ==========================================================================
    ARTICLE EDITORIAL LAYOUT & COMPACT RIGHT-SIDE AD BOXES
    ========================================================================== */
+.in-article-inline-ad {
+  margin: 22px 0;
+}
+
 .article-editorial-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
@@ -1834,7 +1838,11 @@ body.highlight-ads-active .sidebar-ad-card {
 }
 
 @media (max-width: 1024px) {
-  .article-editorial-layout {
+  .in-article-inline-ad {
+  margin: 22px 0;
+}
+
+.article-editorial-layout {
     grid-template-columns: 1fr;
     gap: 24px;
   }
