@@ -710,7 +710,7 @@ img {
 
 .ad-slot-multi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 12px;
   align-items: stretch;
 }
@@ -1840,8 +1840,7 @@ body.highlight-ads-active .sidebar-ad-card {
   text-align: left;
 }
 
-@media (max-width: 1024px) {
-  .in-article-inline-ad {
+.in-article-inline-ad {
   margin: 22px 0;
 }
 
@@ -1849,7 +1848,8 @@ body.highlight-ads-active .sidebar-ad-card {
   grid-column: 1 / -1;
 }
 
-.article-editorial-layout {
+@media (max-width: 1024px) {
+  .article-editorial-layout {
     grid-template-columns: 1fr;
     gap: 24px;
   }
@@ -1870,17 +1870,64 @@ body.highlight-ads-active .sidebar-ad-card {
 }
 
 @media (max-width: 768px) {
+  body {
+    padding-bottom: 64px;
+  }
+
+  .container {
+    padding: 0 12px;
+  }
+
   .network-strip-left {
     display: none;
   }
 
+  .network-strip-inner {
+    justify-content: flex-end;
+    padding: 4px 12px;
+  }
+
+  .express-masthead {
+    padding: 10px 0 8px;
+  }
+
   .express-masthead-inner {
     flex-direction: column;
-    gap: 12px;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .masthead-actions-right:empty {
+    display: none;
+  }
+
+  .masthead-weather-date {
+    align-items: center;
+    font-size: 11px;
   }
 
   .express-brand-text {
-    font-size: 32px;
+    font-size: 28px;
+  }
+
+  .express-tagline-motto {
+    font-size: 10.5px;
+  }
+
+  .aajtak-nav-inner {
+    gap: 6px;
+  }
+
+  .aajtak-nav-links {
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 2px;
+    gap: 12px;
+  }
+
+  .btn-hamburger-toggle {
+    min-width: 38px;
+    min-height: 40px;
+    justify-content: center;
   }
 
   .aajtak-nav-right-tools .edition-select-chip,
@@ -1888,18 +1935,151 @@ body.highlight-ads-active .sidebar-ad-card {
     display: none;
   }
 
-  .regional-news-grid {
+  .btn-live-tv-aajtak {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  .aajtak-breaking-bar {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .breaking-title-label {
+    font-size: 9px;
+    padding: 3px 6px;
+  }
+
+  .breaking-story-text {
+    font-size: 12px;
+    min-width: 0;
+  }
+
+  .regional-news-grid,
+  .category-news-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .spotlight-image-holder {
+    max-height: 260px;
+  }
+
+  .spotlight-headline {
+    font-size: 20px;
+  }
+
+  .ad-slot-img--infeed,
+  .ad-slot-img--infeed-multi {
+    max-height: 300px;
+  }
+
+  .sidebar-ad-banner-link img {
+    max-height: 360px;
+  }
+
+  .ad-slot-caption-bar {
+    padding: 6px 10px;
+  }
+
+  .article-meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .article-full-headline {
+    font-size: 22px;
+  }
+
+  .article-body-content {
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .search-result-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .search-result-img {
+    width: 100%;
+    height: 180px;
+  }
+
+  .search-input-wrapper {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-search-submit {
+    width: 100%;
+    justify-content: center;
   }
 
   .footer-inner-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .footer-bottom-strip {
     flex-direction: column;
     gap: 8px;
     text-align: center;
+  }
+
+  .back-to-top-btn {
+    bottom: 68px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 480px) {
+  .express-brand-text {
+    font-size: 24px;
+  }
+
+  .aajtak-logo-badge {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+
+  .hero-side-story {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .hero-side-thumb {
+    width: 104px;
+    height: 76px;
+  }
+
+  .hero-side-info {
+    min-height: 76px;
+  }
+
+  .hero-side-title {
+    font-size: 13.5px;
+  }
+
+  .mandi-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .mandi-title-badge {
+    font-size: 14px;
+  }
+
+  .mandi-crop-price {
+    font-size: 14px;
+  }
+
+  .sidebar-compact-ads-grid {
+    gap: 8px;
   }
 }
 
