@@ -709,6 +709,28 @@ function renderSpotlightFromData(articles) {
   }
 }
 
+function buildInterleavedFeedAdHtml(ad) {
+  if (!ad) return '';
+  const label = ad.sponsor_title || ad.name || 'Sponsored';
+  const ctaText = (ad.cta_text && ad.cta_text.trim() && ad.cta_text !== 'क्लिक करें ↗') ? ad.cta_text : 'जानकारी लें ↗';
+  return `
+    <div class="infeed-grid-span-ad">
+      <a href="${ad.destination_url || '#'}" class="ad-banner-link ad-slot-card" target="_blank" rel="noopener noreferrer">
+        ${ad.image_url ? `
+          <div class="ad-slot-media-wrap">
+            <img src="${ad.image_url}" alt="${label}" loading="lazy" class="ad-slot-img ad-slot-img--infeed">
+          </div>
+        ` : ''}
+        <div class="ad-slot-caption-bar">
+          <span class="ad-slot-inline-tag notranslate">AD</span>
+          <span class="ad-slot-caption-text">${label}</span>
+          <span class="ad-slot-cta-btn">${ctaText}</span>
+        </div>
+      </a>
+    </div>
+  `;
+}
+
 // Render 2-Column Editorial News Grid + Sidebar Popular Posts (Reference Pic 3)
 function renderNewsGridFromData(articles) {
   const grid = document.getElementById('hisarNewsGrid');
@@ -745,45 +767,38 @@ function renderNewsGridFromData(articles) {
     return;
   }
 
-  // Native in-feed ad slot if available
-  const infeedAds = (appState.activeAds || []).filter(a => a.placement === 'infeed_card');
-  const infeedAdCardHtml = infeedAds.map(infeedAd => `
-    <div class="infeed-card-ad" id="adSlotInfeedCard">
-      <div class="ad-slot-micro-badge">⭐ प्रायोजित · SPONSORED</div>
-      <a href="${infeedAd.destination_url || '#'}" class="ad-banner-link" target="_blank" rel="noopener">
-        ${infeedAd.image_url ? `<img src="${infeedAd.image_url}" alt="${infeedAd.name}" class="ad-slot-img ad-slot-img--infeed" loading="lazy">` : ''}
-        <div class="ad-visual-card" style="padding: 12px 14px; background: #fff;">
-          <h4 class="ad-visual-title" style="font-size: 14px; margin-bottom: 4px;">${infeedAd.name}</h4>
-          ${infeedAd.sponsor_title ? `<p class="ad-visual-subtitle" style="font-size: 12px; color: #64748b; margin-bottom: 8px;">${infeedAd.sponsor_title}</p>` : ''}
-          <span class="editorial-read-pill">${infeedAd.cta_text || 'क्लिक करें ↗'}</span>
-        </div>
-      </a>
-    </div>
-  `).join('');
+  // Interleave active ads every 2 articles in the feed so an ad is always visible while scrolling
+  const feedAds = (appState.activeAds || []).filter(a => a.placement !== 'sidebar_carousel');
+  let adCursor = 0;
 
-  grid.innerHTML = list.map((art, idx) => `
-    <article class="regional-news-card" onclick="window.location.href='article.html?slug=${art.slug}'" style="cursor:pointer;">
-      <div class="regional-img-box">
-        <img src="${art.featured_image || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=600'}"
-             alt="${art.title}"
-             loading="lazy"
-             decoding="async"
-             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=600';">
-      </div>
-      <div class="regional-card-content">
-        <div class="regional-card-date-row">
-          <span>📅 ${formatDate(art.published_at || art.created_at)}</span>
-          <span class="regional-category-tag">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
+  grid.innerHTML = list.map((art, idx) => {
+    const injectedAdHtml = ((idx + 1) % 2 === 0 && feedAds.length > 0)
+      ? buildInterleavedFeedAdHtml(feedAds[adCursor++ % feedAds.length])
+      : '';
+    return `
+      <article class="regional-news-card" onclick="window.location.href='article.html?slug=${art.slug}'" style="cursor:pointer;">
+        <div class="regional-img-box">
+          <img src="${art.featured_image || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=600'}"
+               alt="${art.title}"
+               loading="lazy"
+               decoding="async"
+               onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=600';">
         </div>
-        <h3 class="regional-card-title">${art.title}</h3>
-        ${art.excerpt ? `<p class="regional-card-excerpt">${art.excerpt}</p>` : ''}
-        <div class="regional-card-meta">
-          <span class="editorial-read-pill">पूरी खबर ↗</span>
+        <div class="regional-card-content">
+          <div class="regional-card-date-row">
+            <span>📅 ${formatDate(art.published_at || art.created_at)}</span>
+            <span class="regional-category-tag">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
+          </div>
+          <h3 class="regional-card-title">${art.title}</h3>
+          ${art.excerpt ? `<p class="regional-card-excerpt">${art.excerpt}</p>` : ''}
+          <div class="regional-card-meta">
+            <span class="editorial-read-pill">पूरी खबर ↗</span>
+          </div>
         </div>
-      </div>
-    </article>
-    ${idx === 1 && infeedAdCardHtml ? infeedAdCardHtml : ''}
-  `).join('');
+      </article>
+      ${injectedAdHtml}
+    `;
+  }).join('');
 }
 
 // Clean empty homepage state when no articles are published yet
@@ -936,7 +951,7 @@ function injectAdsIntoArticleBody(enrichedAds) {
   // Prefer explicit in_article ads first, then highest-priority non-portrait ads
   const explicit = enrichedAds.filter(a => a.placement === 'in_article');
   const fallback = enrichedAds.filter(a => a.placement !== 'in_article' && a.placement !== 'sidebar_carousel' && (a._ratio || 1.5) >= 0.85);
-  const candidates = [...explicit, ...fallback].slice(0, 2);
+  const candidates = [...explicit, ...fallback];
   if (candidates.length === 0) return;
 
   // Normalize plain-text / <br> content into <p> blocks if needed so we can insert cleanly between paragraphs
@@ -951,10 +966,10 @@ function injectAdsIntoArticleBody(enrichedAds) {
   }
 
   if (blocks.length >= 2) {
-    const firstAfter = Math.min(1, blocks.length - 1);
-    blocks[firstAfter].after(buildInlineArticleAdEl(candidates[0]));
-    if (candidates[1] && blocks.length >= 4) {
-      blocks[Math.min(3, blocks.length - 1)].after(buildInlineArticleAdEl(candidates[1]));
+    let adIdx = 0;
+    for (let i = 1; i < blocks.length; i += 2) {
+      blocks[i].after(buildInlineArticleAdEl(candidates[adIdx % candidates.length]));
+      adIdx++;
     }
   } else {
     bodyEl.appendChild(buildInlineArticleAdEl(candidates[0]));
@@ -1364,28 +1379,37 @@ async function loadCategoryArticles(slug, append = false) {
       </article>`;
   }
 
-  // Cards (skip first if shown as hero)
+  // Cards (skip first if shown as hero), interleaving ads every 2 articles
   const cardArticles = append ? articles : articles.slice(1);
-  const newCards = cardArticles.map(art => `
-    <article class="regional-news-card" onclick="window.location.href='article.html?slug=${art.slug}'" style="cursor:pointer;">
-      <div class="regional-img-box">
-        <img src="${art.featured_image || 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=600'}"
-             alt="${art.title}"
-             loading="lazy"
-             decoding="async"
-             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544717305-2782549b5136?w=600';">
-        <span class="card-live-pill">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
-      </div>
-      <div class="regional-card-content">
-        <span class="regional-category-tag">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
-        <h3 class="regional-card-title">${art.title}</h3>
-        <div class="regional-card-meta">
-          <span>${formatDate(art.published_at || art.created_at)}</span>
-          <span style="color:var(--brand-red);font-weight:700;">पूरी खबर ↗</span>
+  const catFeedAds = (appState.activeAds || []).filter(a => a.placement !== 'sidebar_carousel');
+  let catAdCursor = 0;
+
+  const newCards = cardArticles.map((art, idx) => {
+    const adHtml = ((idx + 1) % 2 === 0 && catFeedAds.length > 0)
+      ? buildInterleavedFeedAdHtml(catFeedAds[catAdCursor++ % catFeedAds.length])
+      : '';
+    return `
+      <article class="regional-news-card" onclick="window.location.href='article.html?slug=${art.slug}'" style="cursor:pointer;">
+        <div class="regional-img-box">
+          <img src="${art.featured_image || 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=600'}"
+               alt="${art.title}"
+               loading="lazy"
+               decoding="async"
+               onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544717305-2782549b5136?w=600';">
+          <span class="card-live-pill">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
         </div>
-      </div>
-    </article>
-  `).join('');
+        <div class="regional-card-content">
+          <span class="regional-category-tag">${art.category_name || art.categories?.name || 'हिसार विशेष'}</span>
+          <h3 class="regional-card-title">${art.title}</h3>
+          <div class="regional-card-meta">
+            <span>${formatDate(art.published_at || art.created_at)}</span>
+            <span style="color:var(--brand-red);font-weight:700;">पूरी खबर ↗</span>
+          </div>
+        </div>
+      </article>
+      ${adHtml}
+    `;
+  }).join('');
 
   if (append) {
     grid.insertAdjacentHTML('beforeend', newCards);

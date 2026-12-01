@@ -1351,6 +1351,20 @@ body.highlight-ads-active .sidebar-ad-card {
   gap: 20px;
 }
 
+@media (min-width: 1025px) {
+  .sidebar-column {
+    position: sticky;
+    top: 56px;
+    max-height: calc(100vh - 68px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 12px;
+  }
+  .sidebar-column::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .sidebar-ad-card,
 .sidebar-widget-card {
   background: #ffffff;
@@ -1753,6 +1767,10 @@ body.highlight-ads-active .sidebar-ad-card {
   margin: 22px 0;
 }
 
+.infeed-grid-span-ad {
+  grid-column: 1 / -1;
+}
+
 .article-editorial-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
@@ -1840,6 +1858,10 @@ body.highlight-ads-active .sidebar-ad-card {
 @media (max-width: 1024px) {
   .in-article-inline-ad {
   margin: 22px 0;
+}
+
+.infeed-grid-span-ad {
+  grid-column: 1 / -1;
 }
 
 .article-editorial-layout {
