@@ -757,34 +757,33 @@ img {
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  padding: 6px 10px;
+  padding: 0;
   flex: 1 1 auto;
 }
 
 .ad-slot-img {
-  width: auto;
+  width: 100%;
   max-width: 100%;
   height: auto;
   object-fit: contain;
   display: block;
   margin: 0 auto;
-  border-radius: 4px;
 }
 
 .ad-slot-img--leaderboard {
-  max-height: 115px;
+  max-height: 150px;
 }
 
 .ad-slot-img--leaderboard-multi {
-  max-height: 105px;
+  max-height: 130px;
 }
 
 .ad-slot-img--infeed {
-  max-height: 210px;
+  max-height: 440px;
 }
 
 .ad-slot-img--infeed-multi {
-  max-height: 180px;
+  max-height: 360px;
 }
 
 .ad-slot-caption-bar {
@@ -1463,7 +1462,7 @@ body.highlight-ads-active .sidebar-ad-card {
 .sidebar-ad-banner-link img {
   width: 100%;
   height: auto;
-  max-height: 360px;
+  max-height: 460px;
   object-fit: contain;
   display: block;
   background: #ffffff;
@@ -1803,21 +1802,21 @@ body.highlight-ads-active .sidebar-ad-card {
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  padding: 6px;
+  padding: 4px;
   flex: 1 1 auto;
 }
 
 .sidebar-compact-ad-media img {
   width: 100%;
   height: auto;
-  max-height: 115px;
+  max-height: 180px;
   object-fit: contain;
   display: block;
   background: #ffffff;
 }
 
 .sidebar-compact-ad-box.ad-span-full .sidebar-compact-ad-media img {
-  max-height: 145px;
+  max-height: 240px;
 }
 
 .sidebar-compact-ad-footer {
