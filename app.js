@@ -767,13 +767,20 @@ function renderNewsGridFromData(articles) {
     return;
   }
 
-  // Interleave active ads every 2 articles in the feed so an ad is always visible while scrolling
-  const feedAds = (appState.activeAds || []).filter(a => a.placement !== 'sidebar_carousel');
+  // Interleave active ads every 2 articles WITHOUT repeating any ad already shown in dedicated slots
+  const hasHeroAdSlot = Boolean(document.getElementById('adSlotBetweenHeroAndGrid'));
+  const hasRowsAdSlot = Boolean(document.getElementById('adSlotBetweenNewsRows'));
+  const feedAds = (appState.activeAds || []).filter(a => {
+    if (a.placement === 'sidebar_carousel' || a.placement === 'top_leaderboard') return false;
+    if (hasHeroAdSlot && a.placement === 'infeed_between_hero') return false;
+    if (hasRowsAdSlot && a.placement === 'infeed_between_rows') return false;
+    return true;
+  });
   let adCursor = 0;
 
   grid.innerHTML = list.map((art, idx) => {
-    const injectedAdHtml = ((idx + 1) % 2 === 0 && feedAds.length > 0)
-      ? buildInterleavedFeedAdHtml(feedAds[adCursor++ % feedAds.length])
+    const injectedAdHtml = ((idx + 1) % 2 === 0 && adCursor < feedAds.length)
+      ? buildInterleavedFeedAdHtml(feedAds[adCursor++])
       : '';
     return `
       <article class="regional-news-card" onclick="window.location.href='article.html?slug=${art.slug}'" style="cursor:pointer;">
@@ -967,9 +974,8 @@ function injectAdsIntoArticleBody(enrichedAds) {
 
   if (blocks.length >= 2) {
     let adIdx = 0;
-    for (let i = 1; i < blocks.length; i += 2) {
-      blocks[i].after(buildInlineArticleAdEl(candidates[adIdx % candidates.length]));
-      adIdx++;
+    for (let i = 1; i < blocks.length && adIdx < candidates.length; i += 2) {
+      blocks[i].after(buildInlineArticleAdEl(candidates[adIdx++]));
     }
   } else {
     bodyEl.appendChild(buildInlineArticleAdEl(candidates[0]));
@@ -1379,14 +1385,20 @@ async function loadCategoryArticles(slug, append = false) {
       </article>`;
   }
 
-  // Cards (skip first if shown as hero), interleaving ads every 2 articles
+  // Cards (skip first if shown as hero), interleaving each eligible ad at most once (excluding dedicated slots)
   const cardArticles = append ? articles : articles.slice(1);
-  const catFeedAds = (appState.activeAds || []).filter(a => a.placement !== 'sidebar_carousel');
-  let catAdCursor = 0;
+  const catHasRowsSlot = Boolean(document.getElementById('adSlotBetweenNewsRows'));
+  const catFeedAds = (appState.activeAds || []).filter(a => {
+    if (a.placement === 'sidebar_carousel' || a.placement === 'top_leaderboard') return false;
+    if (catHasRowsSlot && a.placement === 'infeed_between_rows') return false;
+    return true;
+  });
+  if (!append) appState._catAdCursor = 0;
 
   const newCards = cardArticles.map((art, idx) => {
-    const adHtml = ((idx + 1) % 2 === 0 && catFeedAds.length > 0)
-      ? buildInterleavedFeedAdHtml(catFeedAds[catAdCursor++ % catFeedAds.length])
+    const cursor = appState._catAdCursor || 0;
+    const adHtml = ((idx + 1) % 2 === 0 && cursor < catFeedAds.length)
+      ? (appState._catAdCursor = cursor + 1, buildInterleavedFeedAdHtml(catFeedAds[cursor]))
       : '';
     return `
       <article class="regional-news-card" onclick="window.location.href='article.html?slug=${art.slug}'" style="cursor:pointer;">
