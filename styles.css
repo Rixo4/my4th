@@ -1351,20 +1351,6 @@ body.highlight-ads-active .sidebar-ad-card {
   gap: 20px;
 }
 
-@media (min-width: 1025px) {
-  .sidebar-column {
-    position: sticky;
-    top: 56px;
-    max-height: calc(100vh - 68px);
-    overflow-y: auto;
-    scrollbar-width: none;
-    padding-bottom: 12px;
-  }
-  .sidebar-column::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 .sidebar-ad-card,
 .sidebar-widget-card {
   background: #ffffff;
